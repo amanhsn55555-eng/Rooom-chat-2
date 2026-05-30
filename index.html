@@ -1,0 +1,4456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>غرف الدردشة • منصتي</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+  /* عكس اتجاه الغرفة بالكامل - يصبح المحتوى من اليسار إلى اليمين */
+.chat-room-view,
+.chat-room-view * {
+    direction: ltr !important;
+    text-align: left !important;
+}
+
+    
+    
+ /* تنسيق عام للغرف - ألوان واضحة */
+.rooms-row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.room-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 12px 16px !important;
+    margin: 0 !important;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.15) !important;
+    background: linear-gradient(135deg, #16213e, #0f0f2d) !important;
+    transition: all 0.2s ease !important;
+}
+
+.room-card:hover {
+    background: linear-gradient(135deg, #1a1a3e, #13132f) !important;
+}
+
+/* صورة الغرفة */
+.room-card .room-image {
+    width: 55px !important;
+    height: 55px !important;
+    min-width: 55px !important;
+    border-radius: 12px !important;
+    margin: 0 !important;
+    border: 2px solid #fbbf24 !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+}
+
+.room-card .room-image img {
+    border-radius: 10px !important;
+}
+
+/* معلومات الغرفة - تأخذ المساحة المتبقية */
+.room-info-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* اسم الغرفة متحرك داخل مستطيل */
+.room-name-wrapper {
+    background: rgba(251, 191, 36, 0.12);
+    border-radius: 20px;
+    padding: 5px 12px;
+    overflow: hidden;
+    border: 1px solid rgba(251, 191, 36, 0.25);
+}
+
+.marquee-name {
+    display: inline-block;
+    white-space: nowrap;
+    animation: slideName 10s linear infinite;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fbbf24;
+    text-shadow: 0 0 5px rgba(251,191,36,0.5);
+}
+
+@keyframes slideName {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-100%); }
+}
+
+/* الوصف - واضح ومرئي */
+.room-desc {
+    font-size: 11px !important;
+    color: #94a3b8 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 5px !important;
+}
+
+/* معلومات العدد والنوع */
+.room-stats {
+    text-align: right;
+    min-width: 85px;
+}
+
+.room-members {
+    font-size: 13px !important;
+    color: #a78bfa !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    justify-content: flex-end;
+}
+
+.room-members i {
+    color: #fbbf24 !important;
+}
+
+.room-type-badge {
+    font-size: 9px !important;
+    padding: 3px 8px !important;
+    margin-top: 5px !important;
+    display: inline-block !important;
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9) !important;
+    color: white !important;
+    border-radius: 20px !important;
+}
+
+.room-type-badge.normal {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
+}   
+
+/* باقي التفاصيل أسفل الاسم */
+.room-details {
+    margin-top: 8px;
+}
+
+.room-desc {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.room-footer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: #6b7280;
+}
+    
+.chat-room-view div[style*="justify-content:center"],
+.chat-room-view div[style*="center"] {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* تحويل رسائل النظام إلى نفس شكل الرسائل العادية */
+.chat-room-view div[style*="justify-content:center"] > div,
+.chat-room-view div[style*="center"] > div {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    padding: 12px 16px !important;
+    margin: 0 !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+}
+
+/* صورة البروفايل لرسائل النظام */
+.chat-room-view div[style*="justify-content:center"] > div > div:first-child,
+.chat-room-view div[style*="center"] > div > div:first-child {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    background: #f3f4f6 !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 20px !important;
+}
+
+/* نص رسالة النظام */
+.chat-room-view div[style*="justify-content:center"] span,
+.chat-room-view div[style*="center"] span {
+    color: #111827 !important;
+    font-size: 14px !important;
+    font-weight: normal !important;
+    background: transparent !important;
+}
+
+/* إخفاء الأيقونات الإضافية (👑 و 👋) */
+.chat-room-view div[style*="justify-content:center"] span:last-child,
+.chat-room-view div[style*="center"] span:last-child,
+.chat-room-view div[style*="justify-content:center"] span:first-child:not(:only-child),
+.chat-room-view div[style*="center"] span:first-child:not(:only-child) {
+    display: none !important;
+}
+    /* إلغاء كل شيء - لا إطار، لا خلفية، لا حاوية، لا تأثيرات */
+    .chat-room-view, 
+.chat-room-view .messages-area,
+
+.chat-room-view .owner-card,
+.chat-room-view .message-item,
+.chat-room-view .message-content {
+    background: #ffffff !important;
+}
+
+    
+    .message-text, 
+.message-text *,
+.chat-room-view .message-text,
+.chat-room-view .message-text *,
+div.message-text,
+span.message-text,
+.message-content .message-text {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-style: none !important;
+    border-width: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    text-shadow: none !important;
+    display: inline-block !important;
+    color: #000000 !important;
+}
+
+.message-item, 
+.message-content, 
+.message-header, 
+.messages-area * {
+    background: transparent !important;
+    border: none !important;
+}
+    
+    
+    
+    .message-avatar, .message-avatar .avatar-wrapper, .message-avatar .avatar-wrapper .user-photo, .message-avatar .avatar-wrapper .user-emoji { width: 42px !important; height: 42px !important; min-width: 42px !important; flex-shrink: 0 !important; } .message-avatar .avatar-frame { width: calc(100% + 8px) !important; height: calc(100% + 8px) !important; top: -4px !important; left: -4px !important; border-radius: 50% !important; } .message-avatar .avatar-frame img { width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 50% !important; }
+/* إعادة ضبط النصوص العربية لتظهر بشكل صحيح */
+    
+         .message-item{display:flex!important;align-items:flex-start!important;gap:10px!important;background:#fff!important;border-bottom:1px solid #dcdcdc!important;padding:8px 10px!important;margin:0!important}.message-avatar img{width:42px!important;height:42px!important;border-radius:50%!important;object-fit:cover!important}.message-content{flex:1!important;background:#fff!important;padding:0!important;margin:0!important}.message-header{display:flex!important;align-items:center!important;gap:6px!important;background:#fff!important;margin:0!important;padding:0!important}.message-sender{font-size:15px!important;font-weight:700!important;color:#000!important;background:#fff!important;margin:0!important;padding:0!important}.message-text{display:block!important;font-size:14px!important;line-height:1.4!important;color:#000!important;background:#fff!important;border:none!important;box-shadow:none!important;padding:0!important;margin:2px 0 0 0!important;border-radius:0!important;word-break:break-word!important} 
+.chat-room-view .message-text,
+.chat-room-view .room-title span:first-child,
+.chat-room-view .room-subtitle,
+.chat-room-view .owner-name span,
+.chat-room-view input,
+.chat-room-view textarea {
+    text-align: right !important;
+    direction: rtl !important;
+}
+
+/* عكس مكان الأزرار والعناصر */
+.chat-room-view .room-header {
+    flex-direction: row-reverse !important;
+}
+
+.chat-room-view .back-btn {
+    margin-right: 0 !important;
+    margin-left: 10px !important;
+}
+
+.chat-room-view .back-btn i {
+    transform: scaleX(-1) !important;
+}
+
+.chat-room-view .room-actions {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+}
+
+.chat-room-view .owner-card {
+    flex-direction: row !important;
+}
+
+.chat-room-view .owner-avatar {
+    margin-right: 0 !important;
+    margin-left: 12px !important;
+}
+
+.chat-room-view .message-item {
+    flex-direction: row !important;
+}
+
+.chat-room-view .message-avatar {
+    margin-right: 0 !important;
+    margin-left: 12px !important;
+}
+
+.chat-room-view .message-content {
+    align-items: flex-start !important;
+}
+
+.chat-room-view .message-header {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+}
+
+.chat-room-view .message-text {
+    border-top-right-radius: 18px !important;
+    border-top-left-radius: 5px !important;
+}
+
+/* عكس صندوق الإدخال */
+.chat-room-view .input-area {
+    flex-direction: row-reverse !important;
+}
+
+.chat-room-view .emoji-btn {
+    margin-right: 0 !important;
+    margin-left: 5px !important;
+}
+
+.chat-room-view .input-area button:last-child {
+    margin-left: 0 !important;
+    margin-right: 5px !important;
+}
+
+/* عكس لوحة الأعضاء الجانبية */
+.members-panel {
+    right: auto !important;
+    left: 0 !important;
+    transform: translateX(-100%) !important;
+    border-left: none !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.members-panel.active {
+    transform: translateX(0) !important;
+}
+
+/* عكس اتجاه أيقونة القفل */
+.room-name i.fa-lock {
+    margin-right: 0 !important;
+    margin-left: 5px !important;
+}
+
+/* تصحيح اتجاه الإيموجي والرموز */
+.chat-room-view .room-type-badge {
+    margin-left: 0 !important;
+    margin-right: 5px !important;
+}
+
+/* عكس اتجاه شارة المالك والمشرف */
+.message-badge {
+    margin-left: 0 !important;
+    margin-right: 5px !important;
+}
+
+/* تصحيح مظهر رسائل النظام (انضمام/مغادرة) */
+.chat-room-view div[style*="justify-content:center"] > div {
+    flex-direction: row !important;
+}
+
+.chat-room-view div[style*="justify-content:center"] span:first-child {
+    margin-right: 0 !important;
+    margin-left: 5px !important;
+}
+  /* خلفية شفافة لفقاعات الرسائل في الغرفة */
+.message-text {
+    background: rgba(15, 23, 42, 0.4) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(251, 191, 36, 0.2) !important;
+    border-radius: 18px !important;
+    border-top-right-radius: 5px !important;
+    padding: 12px 16px !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+/* تحسين مظهر رسائل المالك مع الحفاظ على الشفافية */
+.message-text.owner-message {
+    background: rgba(34, 197, 94, 0.15) !important;
+    border-color: rgba(74, 222, 128, 0.3) !important;
+}
+
+/* تحسين مظهر رسائل المشرف مع الحفاظ على الشفافية */
+.message-text.moderator-message {
+    background: rgba(239, 68, 68, 0.15) !important;
+    border-color: rgba(248, 113, 113, 0.3) !important;
+}
+
+/* تحسين مظهر رسائل العضو مع الحفاظ على الشفافية */
+.message-text.member-message {
+    background: rgba(186, 230, 253, 0.1) !important;
+    border-color: rgba(186, 230, 253, 0.2) !important;
+}
+  #createRoomModal .modal-sheet{background:linear-gradient(145deg,#1a1a2e,#0f172a)!important;border-radius:30px 30px 0 0!important;box-shadow:0 -5px 30px rgba(0,0,0,0.5),inset 0 0 0 1px rgba(251,191,36,0.2)!important;border-top:3px solid #fbbf24!important}#createRoomModal .modal-header h3{color:#fbbf24!important;text-shadow:0 0 15px gold!important}#createRoomModal .form-group label{color:#e2e8f0!important}#createRoomModal input,#createRoomModal textarea,#createRoomModal select{background:#0f172a!important;border:1px solid rgba(251,191,36,0.3)!important;color:#fff!important;border-radius:15px!important;box-shadow:inset 2px 2px 5px #000,0 0 10px rgba(251,191,36,0.1)!important}#createRoomModal .btn-submit{background:linear-gradient(145deg,#fbbf24,#d97706)!important;box-shadow:0 5px 15px rgba(251,191,36,0.3),inset 0 1px 0 #fff!important;border-radius:40px!important;font-weight:800!important;color:#0f172a!important}#createRoomModal .image-option{border-radius:15px!important;border:2px solid transparent!important}#createRoomModal .image-option.selected{border-color:#fbbf24!important;box-shadow:0 0 20px gold!important}#createRoomModal .close-btn{background:rgba(239,68,68,0.2)!important;color:#ef4444!important}
+  .room-card{position:relative!important;overflow:hidden!important}.room-card::after{content:""!important;position:absolute!important;bottom:0!important;left:0!important;width:100%!important;height:3px!important;background:linear-gradient(90deg,transparent,#22c55e,transparent)!important;animation:onlineGlow 2s infinite!important}.room-card.inactive::after{background:linear-gradient(90deg,transparent,#fbbf24,transparent)!important;animation:none!important}@keyframes onlineGlow{0%,100%{opacity:0.5}50%{opacity:1}}
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Tajawal', sans-serif;
+    }
+    
+  .room-background {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 0;
+}
+
+.room-background::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.6) 0%, rgba(15, 23, 42, 0.85) 100%);
+    transition: opacity 0.3s ease;
+}  
+    .rooms-header{display:none!important}.search-section{top:0!important;position:fixed!important}.rooms-container{margin-top:55px!important}
+  body{background:linear-gradient(145deg,#e2e8f0,#cbd5e1)!important;background-attachment:fixed!important} 
+  .room-header{padding:5px 10px!important;min-height:42px!important;display:flex!important;align-items:center!important;background:linear-gradient(145deg,#2d1b4e,#1a1035)!important;border:none!important;box-shadow:inset 2px 2px 5px #4a2d7a,inset -2px -2px 5px #0d0720,3px 3px 8px rgba(0,0,0,0.3),-1px -1px 4px rgba(138,92,246,0.3)!important;border-radius:0 0 15px 15px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.room-info{display:flex!important;align-items:center!important;gap:8px!important;flex:1!important}.room-title{font-size:12px!important;display:flex!important;align-items:center!important;gap:5px!important}.room-title span:first-child{color:#e9d5ff!important;text-shadow:2px 2px 4px rgba(138,92,246,0.5)!important;font-weight:800!important}.room-subtitle{display:flex!important;align-items:center!important;gap:3px!important;font-size:10px!important;color:#c4b5fd!important;text-shadow:1px 1px 2px rgba(138,92,246,0.4)!important;margin:0!important}.room-subtitle i{color:#a78bfa!important;font-size:9px!important;text-shadow:1px 1px 2px rgba(167,139,250,0.5)!important}.owner-card{display:none!important}.room-actions{display:flex!important;gap:12px!important;margin-left:5px!important}.room-actions i{color:#c4b5fd!important;font-size:14px!important;text-shadow:2px 2px 4px rgba(138,92,246,0.4)!important;transition:all 0.2s!important}.room-actions i:hover{color:#d8b4fe!important;text-shadow:2px 2px 8px rgba(216,180,254,0.6)!important}.room-type-badge{background:linear-gradient(145deg,#8b5cf6,#6d28d9)!important;color:#f3e8ff!important;font-weight:800!important;box-shadow:inset 1px 1px 3px #c4b5fd,inset -1px -1px 3px #4c1d95,2px 2px 5px rgba(0,0,0,0.3)!important;text-shadow:1px 1px 2px rgba(255,255,255,0.3)!important;font-size:8px!important;padding:2px 6px!important}.back-btn i{color:#c4b5fd!important;font-size:16px!important;text-shadow:2px 2px 4px rgba(138,92,246,0.4)!important}.back-btn:hover i{color:#d8b4fe!important}.room-header .room-type-badge{margin-left:5px!important}
+  .room-card{background:linear-gradient(145deg,#f8fafc,#e2e8f0)!important;border:none!important;box-shadow:inset 2px 2px 5px #ffffff,inset -2px -2px 5px #94a3b8,3px 3px 8px rgba(0,0,0,0.1),-1px -1px 4px rgba(255,255,255,0.6)!important;border-radius:20px!important;padding:16px 14px!important;margin-bottom:16px!important;color:#1e293b!important;text-shadow:1px 1px 2px rgba(255,255,255,0.8),-1px -1px 2px rgba(0,0,0,0.1)!important;transform:none!important;transition:all 0.2s ease!important}.room-card:hover{transform:translateY(-3px)!important;box-shadow:inset 2px 2px 5px #ffffff,inset -2px -2px 5px #94a3b8,5px 5px 15px rgba(0,0,0,0.12),-2px -2px 8px rgba(255,255,255,0.7)!important}.room-image{background:linear-gradient(145deg,#e2e8f0,#cbd5e1)!important;border-radius:16px!important;box-shadow:inset 2px 2px 5px #ffffff,inset -2px -2px 5px #94a3b8,2px 2px 8px rgba(0,0,0,0.08)!important;padding:3px!important}.room-image img{border-radius:14px!important;box-shadow:inset 1px 1px 3px rgba(0,0,0,0.1)!important}.room-name{color:#0f172a!important;font-weight:800!important;text-shadow:2px 2px 4px rgba(255,255,255,0.9)!important;font-size:15px!important}.room-desc{color:#64748b!important;text-shadow:1px 1px 2px rgba(255,255,255,0.6)!important;font-size:11px!important}.room-footer{color:#475569!important}.room-members{color:#8b5cf6!important;text-shadow:1px 1px 2px rgba(255,255,255,0.8)!important;font-weight:700!important}.room-members i{color:#fbbf24!important;text-shadow:1px 1px 3px rgba(251,191,36,0.4)!important}.room-type-badge{background:linear-gradient(145deg,#fbbf24,#f59e0b)!important;color:#0f172a!important;font-weight:800!important;box-shadow:inset 1px 1px 3px #ffffff,inset -1px -1px 3px #b45309,2px 2px 5px rgba(0,0,0,0.1)!important;text-shadow:1px 1px 2px rgba(255,255,255,0.5)!important;padding:3px 10px!important;border-radius:30px!important}.room-card.advanced{border:2px solid transparent!important;background:linear-gradient(#f8fafc,#f8fafc) padding-box,linear-gradient(135deg,#fbbf24,#ec4899,#8b5cf6) border-box!important}.room-card.advanced::before{content:"✨ متطورة ✨"!important;position:absolute!important;top:10px!important;left:14px!important;background:linear-gradient(135deg,#fbbf24,#ec4899)!important;color:white!important;font-size:9px!important;font-weight:700!important;padding:3px 10px!important;border-radius:30px!important;z-index:2!important;text-shadow:1px 1px 2px rgba(0,0,0,0.2)!important;box-shadow:0 2px 8px rgba(236,72,153,0.3)!important}.rooms-container{padding:12px!important}.rooms-row{gap:14px!important}.room-card[style*="border-image"]{background:linear-gradient(145deg,#f8fafc,#e2e8f0)!important;box-shadow:inset 2px 2px 5px #ffffff,inset -2px -2px 5px #94a3b8,3px 3px 8px rgba(0,0,0,0.1),-1px -1px 4px rgba(255,255,255,0.6)!important;border-radius:20px!important}
+    /* تأثيرات نارية وثلجية */
+  .search-section{background:linear-gradient(145deg,#f8fafc,#e2e8f0)!important;border:none!important;box-shadow:inset 3px 3px 8px #fff,inset -3px -3px 8px #94a3b8,5px 5px 15px rgba(0,0,0,0.15),-3px -3px 10px rgba(255,255,255,0.8)!important;border-radius:40px!important;margin:0 8px!important;padding:3px!important;transform:translateY(-2px)!important;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1)!important}.search-section:hover{transform:translateY(-5px)!important;box-shadow:inset 3px 3px 8px #fff,inset -3px -3px 8px #94a3b8,8px 8px 20px rgba(0,0,0,0.2),-5px -5px 15px rgba(255,255,255,0.9)!important}.search-wrapper{background:linear-gradient(145deg,#f8fafc,#e2e8f0)!important;border:none!important;box-shadow:inset 4px 4px 8px #fff,inset -4px -4px 8px #94a3b8!important;border-radius:35px!important;padding:0 5px!important;height:38px!important;transition:all 0.25s ease!important}.search-wrapper:focus-within{box-shadow:inset 5px 5px 10px #fff,inset -5px -5px 10px #94a3b8,0 0 0 3px rgba(251,191,36,0.3)!important}.search-wrapper i{color:#64748b!important;text-shadow:2px 2px 4px rgba(255,255,255,0.9),-1px -1px 2px rgba(0,0,0,0.1)!important;font-size:13px!important}.search-wrapper input{color:#1e293b!important;font-weight:600!important;text-shadow:1px 1px 2px rgba(255,255,255,0.8)!important;padding:8px 4px!important}.search-wrapper input::placeholder{color:#94a3b8!important;font-weight:500!important;text-shadow:1px 1px 2px rgba(255,255,255,0.6)!important}.create-room-btn{background:linear-gradient(145deg,#f8fafc,#e2e8f0)!important;border:none!important;box-shadow:inset 3px 3px 8px #fff,inset -3px -3px 8px #94a3b8,5px 5px 15px rgba(0,0,0,0.12),-3px -3px 10px rgba(255,255,255,0.8)!important;color:#1e293b!important;margin:0 3px!important;padding:0 18px!important;height:44px!important;border-radius:35px!important;font-weight:800!important;text-shadow:2px 2px 4px rgba(255,255,255,0.8)!important;transform:translateY(-3px)!important;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1)!important}.create-room-btn:hover{transform:translateY(-6px)!important;box-shadow:inset 3px 3px 8px #fff,inset -3px -3px 8px #94a3b8,8px 8px 20px rgba(0,0,0,0.18),-5px -5px 15px rgba(255,255,255,0.95)!important}.create-room-btn:active{transform:translateY(-1px)!important;box-shadow:inset 5px 5px 10px #94a3b8,inset -5px -5px 10px #fff,3px 3px 8px rgba(0,0,0,0.1)!important}.create-room-btn i{color:#fbbf24!important;text-shadow:2px 2px 6px rgba(251,191,36,0.4),-1px -1px 2px rgba(255,255,255,0.8)!important;margin-left:5px!important;font-size:14px!important;animation:bellRing3D 2s infinite!important;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.1))!important}.rooms-header{background:rgba(255,255,255,0.97)!important;backdrop-filter:blur(25px)!important;-webkit-backdrop-filter:blur(25px)!important;border-bottom:2px solid rgba(251,191,36,0.25)!important;box-shadow:0 5px 20px rgba(0,0,0,0.08),0 2px 5px rgba(251,191,36,0.1)!important;padding:8px 10px!important}.rooms-header h2{color:#0f172a!important;text-shadow:3px 3px 6px rgba(255,255,255,0.9),-1px -1px 2px rgba(0,0,0,0.08)!important;font-weight:900!important;letter-spacing:0.5px!important}.back-btn{color:#64748b!important;text-shadow:2px 2px 4px rgba(255,255,255,0.8)!important;transition:all 0.25s ease!important}.back-btn:hover{color:#fbbf24!important;transform:translateX(-3px)!important;text-shadow:3px 3px 8px rgba(251,191,36,0.3)!important}.header-actions i{color:#64748b!important;text-shadow:2px 2px 4px rgba(255,255,255,0.8)!important;transition:all 0.25s ease!important}.header-actions i:hover{color:#fbbf24!important;transform:rotate(180deg)!important;text-shadow:3px 3px 8px rgba(251,191,36,0.3)!important}@keyframes bellRing3D{0%,100%{transform:rotate(0deg) scale(1);text-shadow:2px 2px 6px rgba(251,191,36,0.4)}10%{transform:rotate(18deg) scale(1.1);text-shadow:3px 3px 12px rgba(251,191,36,0.7)}20%{transform:rotate(-18deg) scale(1.1);text-shadow:3px 3px 12px rgba(251,191,36,0.7)}30%{transform:rotate(12deg) scale(1.05)}40%{transform:rotate(-12deg) scale(1.05)}50%{transform:rotate(0deg) scale(1)}}
+    .room-card[style*="border-image"] {
+      border-radius: 30px !important;
+      overflow: hidden !important;
+      padding: 8px !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      position: relative !important;
+    }
+
+    .room-card[style*="border-image"]::before {
+      content: '' !important;
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      background-image: inherit !important;
+      background-size: cover !important;
+      background-position: center !important;
+      border-radius: 30px !important;
+      z-index: -1 !important;
+    }
+
+    .room-card[style*="border-image"] .room-image {
+      border-radius: 70% !important;
+      width: 80% !important;
+      margin: 10px auto !important;
+      aspect-ratio: 1/1 !important;
+      border: 3px solid rgba(255,255,255,0.3) !important;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3) !important;
+    }
+
+    .room-card[style*="border-image"] .room-image img {
+      border-radius: 50% !important;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+    }
+
+    .room-card[style*="border-image"] .room-name,
+    .room-card[style*="border-image"] .room-desc,
+    .room-card[style*="border-image"] .room-footer {
+      background: rgba(15, 23, 42, 0.8) !important;
+      padding: 5px 10px !important;
+      border-radius: 20px !important;
+      margin: 5px 0 !important;
+      backdrop-filter: blur(5px) !important;
+    }
+
+    @keyframes fireGreen {
+      0% { text-shadow: 0 0 5px #22c55e, 0 0 10px #16a34a, 0 0 15px #15803d; }
+      25% { text-shadow: 0 0 10px #4ade80, 0 0 20px #22c55e, 0 0 30px #16a34a; }
+      50% { text-shadow: 0 0 15px #4ade80, 0 0 25px #22c55e, 0 0 35px #16a34a; }
+      75% { text-shadow: 0 0 10px #4ade80, 0 0 20px #22c55e, 0 0 30px #16a34a; }
+      100% { text-shadow: 0 0 5px #22c55e, 0 0 10px #16a34a, 0 0 15px #15803d; }
+    }
+    
+    @keyframes fireRed {
+      0% { text-shadow: 0 0 5px #ef4444, 0 0 10px #dc2626, 0 0 15px #b91c1c; }
+      25% { text-shadow: 0 0 10px #f87171, 0 0 20px #ef4444, 0 0 30px #dc2626; }
+      50% { text-shadow: 0 0 15px #f87171, 0 0 25px #ef4444, 0 0 35px #dc2626; }
+      75% { text-shadow: 0 0 10px #f87171, 0 0 20px #ef4444, 0 0 30px #dc2626; }
+      100% { text-shadow: 0 0 5px #ef4444, 0 0 10px #dc2626, 0 0 15px #b91c1c; }
+    }
+    
+    @keyframes ice {
+      0% { text-shadow: 0 0 5px #bae6fd, 0 0 10px #7dd3fc, 0 0 15px #38bdf8; }
+      25% { text-shadow: 0 0 8px #e0f2fe, 0 0 15px #bae6fd, 0 0 20px #7dd3fc; }
+      50% { text-shadow: 0 0 15px #e0f2fe, 0 0 25px #bae6fd, 0 0 35px #7dd3fc; }
+      75% { text-shadow: 0 0 8px #e0f2fe, 0 0 15px #bae6fd, 0 0 20px #7dd3fc; }
+      100% { text-shadow: 0 0 5px #bae6fd, 0 0 10px #7dd3fc, 0 0 15px #38bdf8; }
+    }
+
+    /* إطارات متحركة للغرفة */
+    @keyframes frame1 { 0% { box-shadow: 0 0 0 3px #fbbf24, 0 0 20px #f59e0b; } 50% { box-shadow: 0 0 0 3px #f59e0b, 0 0 30px #fbbf24; } 100% { box-shadow: 0 0 0 3px #fbbf24, 0 0 20px #f59e0b; } }
+    @keyframes frame2 { 0% { box-shadow: 0 0 0 3px #a78bfa, 0 0 20px #8b5cf6; } 50% { box-shadow: 0 0 0 3px #c4b5fd, 0 0 30px #a78bfa; } 100% { box-shadow: 0 0 0 3px #a78bfa, 0 0 20px #8b5cf6; } }
+    @keyframes frame3 { 0% { box-shadow: 0 0 0 3px #34d399, 0 0 20px #10b981; } 50% { box-shadow: 0 0 0 3px #6ee7b7, 0 0 30px #34d399; } 100% { box-shadow: 0 0 0 3px #34d399, 0 0 20px #10b981; } }
+    @keyframes frame4 { 0% { box-shadow: 0 0 0 3px #f472b6, 0 0 20px #ec4899; } 50% { box-shadow: 0 0 0 3px #fbcfe8, 0 0 30px #f472b6; } 100% { box-shadow: 0 0 0 3px #f472b6, 0 0 20px #ec4899; } }
+    @keyframes frame5 { 0% { box-shadow: 0 0 0 3px #60a5fa, 0 0 20px #3b82f6; } 50% { box-shadow: 0 0 0 3px #93c5fd, 0 0 30px #60a5fa; } 100% { box-shadow: 0 0 0 3px #60a5fa, 0 0 20px #3b82f6; } }
+    @keyframes frame6 { 0% { box-shadow: 0 0 0 3px #f87171, 0 0 20px #ef4444; } 50% { box-shadow: 0 0 0 3px #fca5a5, 0 0 30px #f87171; } 100% { box-shadow: 0 0 0 3px #f87171, 0 0 20px #ef4444; } }
+
+    .room-card.frame1 { animation: frame1 1.5s infinite; }
+    .room-card.frame2 { animation: frame2 1.5s infinite; }
+    .room-card.frame3 { animation: frame3 1.5s infinite; }
+    .room-card.frame4 { animation: frame4 1.5s infinite; }
+    .room-card.frame5 { animation: frame5 1.5s infinite; }
+    .room-card.frame6 { animation: frame6 1.5s infinite; }
+
+    /* تأثيرات الإيموجي المتحركة */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-50px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes zoomIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+    @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-20px); } 60% { transform: translateY(-10px); } }
+    @keyframes spin { from { opacity: 0; transform: rotate(0deg); } to { opacity: 1; transform: rotate(360deg); } }
+    @keyframes pulse { 0% { opacity: 0; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); } 20%, 40%, 60%, 80% { transform: translateX(5px); } }
+    @keyframes glow3d {
+      from { text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00, 0 0 15px #00ff00; transform: scale(1); }
+      to { text-shadow: 0 0 15px #00ff00, 0 0 30px #00ff00, 0 0 45px #00ff00; transform: scale(1.02); }
+    }
+
+    .owner-name-effect { 
+      animation: fireGreen 1.5s infinite; 
+      font-weight: 800; 
+      display: inline-block;
+    }
+    
+    .moderator-name-effect { 
+      animation: fireRed 1.5s infinite; 
+      font-weight: 800; 
+      display: inline-block;
+    }
+    
+    .member-name-effect { 
+      animation: ice 2s infinite; 
+      display: inline-block;
+    }
+
+    /* تأثير خلفية الرسائل */
+    .message-text.owner-message {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(22, 163, 74, 0.1));
+      border: 1px solid rgba(74, 222, 128, 0.2);
+    }
+    
+    .message-text.moderator-message {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.1));
+      border: 1px solid rgba(248, 113, 113, 0.2);
+    }
+    
+    .message-text.member-message {
+      background: linear-gradient(135deg, rgba(186, 230, 253, 0.1), rgba(125, 211, 252, 0.05));
+      border: 1px solid rgba(186, 230, 253, 0.15);
+    }
+
+    .message-sender.owner-sender {
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.2), rgba(34, 197, 94, 0.1));
+      padding: 2px 8px;
+      border-radius: 20px;
+      border-right: 3px solid #4ade80;
+    }
+    
+    .message-sender.moderator-sender {
+      background: linear-gradient(135deg, rgba(248, 113, 113, 0.2), rgba(239, 68, 68, 0.1));
+      padding: 2px 8px;
+      border-radius: 20px;
+      border-right: 3px solid #f87171;
+    }
+    
+    .message-sender.member-sender {
+      background: linear-gradient(135deg, rgba(186, 230, 253, 0.15), rgba(125, 211, 252, 0.08));
+      padding: 2px 8px;
+      border-radius: 20px;
+      border-right: 3px solid #bae6fd;
+    }
+
+    /* أنماط المعرفات */
+    .id-1-digit {
+      color: #00ff00 !important;
+      font-weight: 900 !important;
+      text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+      animation: glow3d 1.5s ease-in-out infinite alternate;
+      border: 3px solid gold !important;
+    }
+    
+    .id-2-digit {
+      color: #0088ff !important;
+      font-weight: 800 !important;
+      text-shadow: 0 0 8px #0088ff;
+      border: 3px solid #ff4500 !important;
+    }
+    
+    .id-3-digit {
+      color: #ff3333 !important;
+      font-weight: 800 !important;
+      border: 3px solid #87ceeb !important;
+    }
+
+    .user-id-badge {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    body {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 100vw;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .rooms-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(20px);
+      padding: 6px 6px;
+      z-index: 999;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rooms-header h2 {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rooms-header h2 i {
+      color: #8b5cf6;
+    }
+
+    .back-btn {
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 20px;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      color: #8b5cf6;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .header-actions i {
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+
+    .header-actions i:hover {
+      color: #8b5cf6;
+    }
+
+    .search-section {
+      position: fixed;
+      top: 39px;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(20px);
+      padding: 2px 6px;
+      z-index: 998;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      gap: 1px;
+    }
+
+    .search-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 30px;
+      padding: 5px 5px;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    .search-wrapper i {
+      color: #8b5cf6;
+      margin-left: 1px;
+    }
+
+    .search-wrapper input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 2px 0;
+      color: white;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .create-room-btn {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      border: none;
+      color: white;
+      padding: 0 18px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .rooms-container {
+      margin-top: 120px;
+      padding: 12px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-bottom: 30px;
+    }
+
+    .rooms-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .room-card {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border-radius: 20px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .room-card.advanced {
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .room-card.advanced::before {
+      content: '✨';
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 14px;
+      z-index: 1;
+    }
+
+    .room-image {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #2d3748, #1a202c);
+    }
+
+    .room-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .room-name {
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .room-desc {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .room-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .room-members {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #8b5cf6;
+    }
+
+    .room-type-badge {
+      background: rgba(139, 92, 246, 0.2);
+      color: #8b5cf6;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    .chat-room-view {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      background: #0f172a;
+    }
+
+    .chat-room-view.active {
+      display: flex;
+    }
+
+    .room-background {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0.25;
+      z-index: 0;
+    }
+
+    .room-background::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.6) 0%, rgba(15, 23, 42, 0.85) 100%);
+    }
+
+    .room-header {
+      position: relative;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(15px);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .room-info {
+      flex: 1;
+    }
+
+    .room-title {
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .room-subtitle {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .room-actions {
+      display: flex;
+      gap: 15px;
+    }
+
+    .room-actions i {
+      font-size: 18px;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .owner-card {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.1));
+      border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+      margin-bottom: 0;
+    }
+
+    .owner-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: rgba(255,255,255,0.1);
+      cursor: pointer;
+    }
+
+    .owner-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .owner-info {
+      flex: 1;
+    }
+
+    .owner-name {
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .owner-name i {
+      color: #fbbf24;
+      font-size: 14px;
+    }
+
+    .owner-badge {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .owner-since {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+
+    .messages-area {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+    }
+
+    .message-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .message-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .message-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .message-content {
+      flex: 1;
+    }
+
+    .message-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .message-sender {
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .message-badge {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 15px;
+      font-weight: 600;
+    }
+
+    .message-badge.owner {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+    }
+
+    .message-badge.moderator {
+      background: #8b5cf6;
+      color: white;
+    }
+
+    .message-time {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+
+    .message-text {
+      padding: 10px 14px;
+      border-radius: 18px;
+      border-top-right-radius: 5px;
+      font-size: 14px;
+      word-break: break-word;
+      backdrop-filter: blur(5px);
+      color: #f1f5f9;
+    }
+
+    .message-media {
+      margin-top: 8px;
+      max-width: 300px;
+    }
+
+    .message-media img {
+      max-width: 100%;
+      border-radius: 15px;
+      cursor: pointer;
+    }
+
+    .message-media iframe {
+      width: 100%;
+      max-width: 300px;
+      height: 169px;
+      border-radius: 15px;
+      border: none;
+    }
+
+    .message-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 5px;
+      opacity: 0;
+      transition: all 0.2s;
+    }
+
+    .message-item:hover .message-actions {
+      opacity: 1;
+    }
+
+    .message-actions i {
+      font-size: 12px;
+      color: #ef4444;
+      cursor: pointer;
+    }
+
+    .gift-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin: 0 3px;
+    }
+    
+    .gift-inline img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid gold;
+      box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+    }
+
+    .gift-badge {
+      display: inline-block;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    
+    .gift-badge img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 2px solid gold;
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    }
+
+    .special-icons {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 10px;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .special-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: rgba(255, 255, 255, 0.05);
+      border: 3px solid;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .special-icon:hover {
+      transform: scale(1.08);
+    }
+
+    .special-icon.occupied {
+      cursor: not-allowed;
+    }
+
+    .special-icon.occupied:hover {
+      transform: scale(1);
+    }
+
+    .special-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .special-icon .icon-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .special-icon .timer-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      background: #fbbf24;
+      color: #0f172a;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 20px;
+    }
+
+    .special-icon .reward-badge {
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      background: #10b981;
+      color: white;
+      font-size: 8px;
+      padding: 2px 4px;
+      border-radius: 20px;
+    }
+
+    .special-icon.lion { border-color: #fbbf24; }
+    .special-icon.fish { border-color: #3b82f6; }
+    .special-icon.crown { border-color: #fbbf24; }
+    .special-icon.rainbow { border-color: #ec4899; }
+    .special-icon.tree { border-color: #10b981; }
+    .special-icon.dark { border-color: #94a3b8; }
+
+    .members-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 320px;
+      background: rgba(15, 23, 42, 0.98);
+      backdrop-filter: blur(20px);
+      z-index: 3000;
+      transform: translateX(100%);
+      transition: transform 0.3s;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .members-panel.active {
+      transform: translateX(0);
+    }
+
+    .panel-header {
+      padding: 20px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-header h4 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .close-panel {
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 18px;
+    }
+
+    .panel-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .panel-tabs {
+      display: flex;
+      padding: 10px;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .panel-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .panel-tab.active {
+      background: #8b5cf6;
+    }
+
+    .banned-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #ef4444;
+      color: white;
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 20px;
+      min-width: 18px;
+    }
+
+    .member-item, .banned-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .member-item:hover, .banned-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .member-avatar, .banned-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .member-avatar img, .banned-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .member-info, .banned-info {
+      flex: 1;
+    }
+
+    .member-name, .banned-name {
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .member-role {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    .member-role.owner {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+    }
+
+    .member-role.moderator {
+      background: #8b5cf6;
+      color: white;
+    }
+
+    .member-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .member-actions i {
+      font-size: 14px;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 50%;
+      transition: all 0.2s;
+    }
+
+    .member-actions i.fa-crown { color: #fbbf24; }
+    .member-actions i.fa-ban { color: #ef4444; }
+
+    .unban-btn {
+      color: #10b981;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 15px;
+      background: rgba(16, 185, 129, 0.1);
+      font-size: 12px;
+    }
+
+    .detect-accounts-btn {
+      color: #60a5fa;
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: 15px;
+      background: rgba(96, 165, 250, 0.1);
+      font-size: 11px;
+      margin-left: 5px;
+    }
+
+    /* الملف الشخصي المصغر */
+    .profile-popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 4900;
+      display: none;
+    }
+
+    .profile-popup-overlay.active {
+      display: block;
+    }
+
+    .profile-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #000000;
+      border-radius: 25px;
+      padding: 20px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 85vh;
+      overflow-y: auto;
+      z-index: 5000;
+      display: none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .profile-popup.active {
+      display: block;
+    }
+
+    .profile-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      border: 4px solid;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      background: #1a1a2e;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .profile-id {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 15px;
+    }
+
+    .profile-stats {
+      display: flex;
+      justify-content: space-around;
+      margin: 20px 0;
+      padding: 15px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 15px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .profile-posts {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .profile-post {
+      background: rgba(255,255,255,0.05);
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .input-area {
+      position: relative;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(15px);
+      padding: 2px 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .input-area input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 30px;
+      padding: 8px 18px;
+      color: white;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-area button {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emoji-btn {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fbbf24;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .emoji-btn:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .emoji-panel {
+      position: absolute;
+      bottom: 70px;
+      right: 16px;
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 15px;
+      width: 280px;
+      max-height: 350px;
+      overflow-y: auto;
+      z-index: 10;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      display: none;
+    }
+
+    .emoji-panel.active {
+      display: block;
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .emoji-item {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 24px;
+      transition: all 0.2s;
+    }
+
+    .emoji-item:hover {
+      background: rgba(139, 92, 246, 0.3);
+      transform: scale(1.05);
+    }
+
+    .emoji-item img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 4000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #1e293b;
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 35px 35px 0 0;
+      padding: 25px 20px;
+      position: fixed;
+      bottom: 0;
+      transform: translateY(100%);
+      transition: transform 0.3s;
+    }
+
+    .active .modal-sheet {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .modal-header h3 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      font-size: 14px;
+      color: white;
+      outline: none;
+    }
+
+    .image-selector {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .image-option {
+      aspect-ratio: 1;
+      border-radius: 15px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 3px solid transparent;
+    }
+
+    .image-option.selected {
+      border-color: #8b5cf6;
+    }
+
+    .image-option img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      color: white;
+      border: none;
+      padding: 16px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 16px;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    #toastMsg {
+      position: fixed;
+      bottom: 30px;
+      left: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: white;
+      padding: 14px 20px;
+      border-radius: 50px;
+      text-align: center;
+      z-index: 6000;
+      opacity: 0;
+      transition: 0.25s;
+      pointer-events: none;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    #toastMsg.show {
+      opacity: 1;
+      bottom: 40px;
+    }
+
+    .loading-spinner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 50px;
+    }
+
+    .loading-spinner i {
+      font-size: 35px;
+      color: #8b5cf6;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: #64748b;
+    }
+
+    .empty-state i {
+      font-size: 50px;
+      opacity: 0.3;
+      margin-bottom: 15px;
+    }
+
+    .permissions-info {
+      background: rgba(139, 92, 246, 0.1);
+      border-radius: 15px;
+      padding: 15px;
+      margin: 15px 0;
+      border-right: 3px solid #8b5cf6;
+    }
+
+    .permissions-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #8b5cf6;
+    }
+
+    .permission-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .permission-item i.fa-check { color: #10b981; }
+    .permission-item i.fa-times { color: #ef4444; }
+
+    .settings-tabs {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .settings-tab {
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 30px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    
+    .settings-tab.active {
+      background: #8b5cf6;
+    }
+    
+    .style-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    
+    .gift-item {
+      background: rgba(255,255,255,0.05);
+      border-radius: 15px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+      position: relative;
+    }
+    
+    .gift-item img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    
+    .gift-price {
+      font-size: 11px;
+      color: gold;
+    }
+
+    .monitor-log {
+      background: rgba(239, 68, 68, 0.1);
+      border-radius: 10px;
+      padding: 10px;
+      margin: 10px 0;
+      border-right: 3px solid #ef4444;
+    }
+
+    .monitor-message-item {
+      background: rgba(251, 191, 36, 0.1);
+      border-radius: 15px;
+      padding: 12px;
+      margin: 10px 0;
+      border-right: 3px solid #fbbf24;
+    }
+
+    .ip-info-popup {
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 500px;
+      width: 90%;
+    }
+    
+    .ip-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .ip-accounts-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .ip-account-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 15px;
+      margin-bottom: 8px;
+    }
+
+    .shortcut-shape-selector {
+      display: flex;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    
+    .shape-option {
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    
+    .shape-option.selected {
+      border-color: #8b5cf6;
+    }
+
+    .frames-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 15px 0;
+    }
+    
+    .frame-preview {
+      aspect-ratio: 1;
+      border-radius: 15px;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all 0.2s;
+      position: relative;
+    }
+    
+    .frame-preview.selected {
+      border-color: #8b5cf6;
+    }
+
+    .announcement-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(30, 41, 59, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 25px;
+      padding: 25px;
+      max-width: 400px;
+      width: 90%;
+      z-index: 7000;
+      border: 2px solid #fbbf24;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      text-align: center;
+      display: none;
+    }
+
+    .announcement-popup.active {
+      display: block;
+    }
+
+    .announcement-image {
+      width: 100%;
+      border-radius: 15px;
+      margin-bottom: 15px;
+    }
+
+    .announcement-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #fbbf24;
+    }
+
+    .announcement-desc {
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+
+    .announcement-close {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 30px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .announcement-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(5px);
+      z-index: 6900;
+      display: none;
+    }
+
+    .announcement-overlay.active {
+      display: block;
+    }
+
+    .floating-emoji {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .announcement-creator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 15px 0;
+      padding: 10px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 15px;
+    }
+    
+    .announcement-creator img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fbbf24;
+    }
+    /* ========== نظام الإطارات والصور (نفس الأثرياء) ========== */
+.avatar-wrapper {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-frame {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  
+    backgrund: linear-gradient(90deg, rgb(255,250,250), #D8F0D8, rgb(255,250,250)) repeat-x;
+animation: moveLight 8s infinite linear;    
+  background-size: cover;
+  background-position: center;
+  border-radius: 50%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+    @keyframes moveLight { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
+.avatar-frame.custom-frame {
+  background-image: none !important;
+}
+
+.avatar-frame.custom-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.user-photo {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  object-fit: cover;
+  z-index: 2;
+  border: 1px solid rgba(255, 215, 100, 0.3);
+  background: #1a2332;
+}
+
+.user-emoji {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  z-index: 2;
+  background: #1a2332;
+}
+
+.name-image {
+  height: 35px;
+  max-width: 150px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.message-name-image {
+  height: 30px;
+  max-width: 120px;
+  object-fit: contain;
+  display: inline-block;
+}
+
+.owner-name-image {
+  height: 40px;
+  max-width: 180px;
+  object-fit: contain;
+  display: inline-block;
+}
+
+.member-avatar, .message-avatar, .owner-avatar, .banned-avatar {
+  position: relative;
+  overflow: visible !important;
+  border: none !important;
+  background: transparent !important;
+}
+    .opacity-slider-popup input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    background: #8b5cf6;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4);
+    border: 3px solid white;
+}
+.opacity-slider-popup input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    background: #8b5cf6;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4);
+    border: 3px solid white;
+}
+    
+    
+    .room-card:active { background-color: #22c55e !important; transform: scale(0.98) !important; }
+    
+  
+  
+   .room-card { cursor: pointer !important; transition: none !important; animation: none !important; }
+   .search-section { background: #ffffff !important; border-bottom: 1px solid #e0e0e0 !important; padding: 8px 12px !important; display: flex !important; gap: 10px !important; align-items: center !important; }
+.search-wrapper { flex: 1 !important; background: #f8f8f8 !important; border: 1px solid #e0e0e0 !important; border-radius: 12px !important; padding: 8px 12px !important; display: flex !important; align-items: center !important; gap: 8px !important; }
+.search-wrapper input { background: transparent !important; border: none !important; outline: none !important; flex: 1 !important; font-size: 13px !important; color: #333 !important; }
+.create-room-btn { background: #f8f8f8 !important; border: 1px solid #e0e0e0 !important; border-radius: 12px !important; padding: 8px 16px !important; font-size: 13px !important; font-weight: 600 !important; color: #333 !important; cursor: pointer !important; display: flex !important; align-items: center !important; gap: 6px !important; white-space: nowrap !important; }
+.create-room-btn i { color: #d4af37 !important; } 
+  .room-card { height: 65vh !important; min-height: 25vh !important; max-height: 5vh !important; }  
+    
+    .room-stats {
+    position: static !important;
+    float: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    flex-shrink: 0 !important;
+}
+
+    .room-card:not(:last-child) { border-bottom: 1px solid #e0e0e0 !important; margin-bottom: 0 !important; padding-bottom: 0 !important; }
+.room-card {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+}
+
+.room-info-content {
+    flex: 1 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+  </style>
+</head>
+<body>
+
+<div class="rooms-header">
+  <div class="back-btn" onclick="goBack()">
+    <i class="fas fa-arrow-right"></i>
+  </div>
+  <h2><i class="fas fa-comments"></i> غرف الدردشة</h2>
+  <div class="header-actions">
+    <i class="fas fa-sync-alt" onclick="refreshRooms()"></i>
+  </div>
+</div>
+
+<div class="search-section">
+  <div class="search-wrapper">
+    <i class="fas fa-search"></i>
+    <input type="text" id="searchRoomsInput" placeholder="ابحث عن غرفة..." oninput="filterRooms()">
+  </div>
+  <button class="create-room-btn" onclick="openCreateRoomModal()">
+    <i class="fas fa-plus"></i> إنشاء
+  </button>
+</div>
+
+<div class="rooms-container" id="roomsContainer">
+  <div class="loading-spinner"><i class="fas fa-spinner"></i></div>
+</div>
+
+<!-- نافذة إنشاء غرفة -->
+<div class="modal-overlay" id="createRoomModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>إنشاء غرفة جديدة</h3>
+      <button class="close-btn" onclick="closeCreateRoomModal()">&times;</button>
+    </div>
+    
+    <div class="form-group">
+      <label>اسم الغرفة</label>
+      <input type="text" id="roomName" placeholder="أدخل اسم الغرفة" maxlength="50">
+    </div>
+    
+    <div class="form-group">
+      <label>اختر صورة</label>
+      <div class="image-selector" id="imageSelector"></div>
+    </div>
+    
+    <div class="form-group">
+      <label>الوصف</label>
+      <textarea id="roomDesc" rows="2" placeholder="وصف مختصر للغرفة"></textarea>
+    </div>
+    
+    <div class="form-group">
+      <label>السعة القصوى</label>
+      <select id="roomCapacity">
+        <option value="10">10 أعضاء</option>
+        <option value="25">25 عضو</option>
+        <option value="50">50 عضو</option>
+        <option value="100">100 عضو</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label>رسالة ترحيب</label>
+      <input type="text" id="welcomeMessage" placeholder="رسالة ترحيب بالأعضاء الجدد">
+    </div>
+    
+    <div class="form-group">
+      <label>رمز سري (اختياري)</label>
+      <input type="text" id="roomPassword" placeholder="اتركه فارغاً للغرفة العامة">
+    </div>
+    
+    <div class="form-group">
+      <label>نوع الغرفة</label>
+      <select id="roomType" onchange="updateRoomPrice()">
+        <option value="normal">عادية - 25 ذهب</option>
+        <option value="advanced">متطورة - 50 ذهب</option>
+      </select>
+    </div>
+    
+    <div class="form-group" style="text-align: center;">
+      <span style="color: #fbbf24;" id="roomPrice">25</span>
+      <span style="color: #fbbf24;"><i class="fas fa-coins"></i> ذهب</span>
+    </div>
+    
+    <button class="btn-submit" onclick="createRoom()">إنشاء الغرفة</button>
+  </div>
+</div>
+
+<!-- نافذة الرمز السري -->
+<div class="modal-overlay" id="passwordModal">
+  <div class="modal-sheet" style="max-width: 350px;">
+    <div class="modal-header">
+      <h3>غرفة خاصة</h3>
+      <button class="close-btn" onclick="closePasswordModal()">&times;</button>
+    </div>
+    <p style="color: #94a3b8; margin-bottom: 20px;">هذه الغرفة محمية برمز سري</p>
+    <div class="form-group">
+      <label>الرمز السري</label>
+      <input type="password" id="roomPasswordInput" placeholder="أدخل الرمز السري">
+    </div>
+    <input type="hidden" id="targetRoomId">
+    <button class="btn-submit" onclick="joinWithPassword()">دخول</button>
+  </div>
+</div>
+
+<!-- نافذة إعدادات الغرفة المتقدمة -->
+<div class="modal-overlay" id="roomSettingsModal">
+  <div class="modal-sheet" style="max-width: 550px;">
+    <div class="modal-header">
+      <h3><i class="fas fa-sliders-h"></i> ضبط الغرفة</h3>
+      <button class="close-btn" onclick="closeRoomSettingsModal()">&times;</button>
+    </div>
+    
+    <div class="settings-tabs">
+      <div class="settings-tab active" onclick="switchSettingsTab('general')">عام</div>
+        
+      <div class="settings-tab" onclick="switchSettingsTab('styles')">تنسيق الخطوط</div>
+      <div class="settings-tab" onclick="switchSettingsTab('words')">فلتر الكلمات</div>
+      <div class="settings-tab" onclick="switchSettingsTab('shortcuts')">اختصارات</div>
+      <div class="settings-tab" onclick="switchSettingsTab('gifts')">الهدايا</div>
+      <div class="settings-tab" onclick="switchSettingsTab('frame')">الإطار</div>
+      <div class="settings-tab" onclick="switchSettingsTab('emoji')">إيموجي</div>
+      <div class="settings-tab" onclick="switchSettingsTab('announcement')">إعلان</div>
+    </div>
+
+    <div id="settingsTabGeneral">
+      <div class="form-group">
+        <label>رابط صورة الخلفية</label>
+        <input type="text" id="backgroundUrl" placeholder="أدخل رابط الصورة">
+      </div>
+      <div class="form-group">
+        <label>رابط صورة الغرفة (تظهر في الواجهة)</label>
+        <input type="text" id="roomImageUrl" placeholder="رابط صورة الغرفة">
+      </div>
+      <div class="form-group">
+        <label>اسم الغرفة</label>
+        <input type="text" id="editRoomName" placeholder="اسم الغرفة">
+      </div>
+      <div class="form-group">
+        <label>الوصف</label>
+        <textarea id="editRoomDesc" rows="2" placeholder="وصف الغرفة"></textarea>
+      </div>
+      <div class="form-group">
+        <label>السعة القصوى</label>
+        <input type="number" id="editRoomCapacity" min="1" max="200" value="50">
+      </div>
+      <div class="form-group">
+        <label>رسالة الترحيب</label>
+        <input type="text" id="editWelcomeMessage" placeholder="رسالة ترحيب">
+      </div>
+      <button class="btn-submit" onclick="saveGeneralSettings()">حفظ التغييرات</button>
+      <button class="btn-submit" style="background: #ef4444; margin-top: 10px;" onclick="deleteRoom()" id="deleteRoomBtn">
+        <i class="fas fa-trash"></i> حذف الغرفة
+      </button>
+    </div>
+
+    <div id="settingsTabStyles" style="display: none;">
+      <div class="permissions-title"><i class="fas fa-paint-brush"></i> تنسيق أسماء الأعضاء</div>
+      <div class="style-row">
+        <label style="width: 80px;">المالك</label>
+        <input type="color" id="ownerNameColor" value="#4ade80">
+        <input type="number" id="ownerNameSize" value="16" min="10" max="30" style="width: 70px;"> px
+      </div>
+      <div class="style-row">
+        <label style="width: 80px;">المشرف</label>
+        <input type="color" id="modNameColor" value="#f87171">
+        <input type="number" id="modNameSize" value="15" min="10" max="30" style="width: 70px;"> px
+      </div>
+      <div class="style-row">
+        <label style="width: 80px;">العضو</label>
+        <input type="color" id="memberNameColor" value="#bae6fd">
+        <input type="number" id="memberNameSize" value="14" min="10" max="30" style="width: 70px;"> px
+      </div>
+      <div class="style-row">
+        <label>نوع الخط</label>
+        <select id="globalFontFamily">
+          <option value="'Segoe UI', 'Tajawal'">افتراضي</option>
+          <option value="'Arial', sans-serif">Arial</option>
+          <option value="'Courier New', monospace">Courier</option>
+          <option value="'Times New Roman', serif">Times New Roman</option>
+        </select>
+      </div>
+      <button class="btn-submit" onclick="saveTextStyles()">حفظ التنسيقات</button>
+    </div>
+
+    <div id="settingsTabWords" style="display: none;">
+      <div class="form-group">
+        <label><i class="fas fa-ban" style="color: #ef4444;"></i> كلمة محظورة (ممنوعة)</label>
+        <div style="display: flex; gap: 5px;">
+          <input type="text" id="newBannedWord" placeholder="أدخل كلمة">
+          <button class="btn-submit" style="width: auto; padding: 10px;" onclick="addBannedWord()">إضافة</button>
+        </div>
+      </div>
+      <div id="bannedWordsList" style="margin-bottom: 20px;"></div>
+      
+      <div class="form-group">
+        <label><i class="fas fa-eye" style="color: #fbbf24;"></i> كلمة مراقبة (تظهر للمشرفين)</label>
+        <div style="display: flex; gap: 5px;">
+          <input type="text" id="newMonitoredWord" placeholder="أدخل كلمة">
+          <button class="btn-submit" style="width: auto; padding: 10px;" onclick="addMonitoredWord()">إضافة</button>
+        </div>
+      </div>
+      <div id="monitoredWordsList"></div>
+      
+      <div class="permissions-title" style="margin-top: 20px; cursor: pointer;" onclick="toggleMonitorMessages()">
+        <i class="fas fa-history"></i> سجل المراقبة <i class="fas fa-chevron-down"></i>
+      </div>
+      <div id="monitorMessagesContainer" style="max-height: 300px; overflow-y: auto; display: none;"></div>
+    </div>
+
+    <div id="settingsTabShortcuts" style="display: none;">
+      <div class="form-group">
+        <label>الاختصار (مثال: /مرحبا)</label>
+        <input type="text" id="newShortcutKey" placeholder="مثال: /مرحبا">
+      </div>
+      <div class="form-group">
+        <label>النص الكامل</label>
+        <textarea id="newShortcutValue" rows="2" placeholder="النص الذي سيظهر بدل الاختصار"></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>أو رابط صورة مصغرة</label>
+        <input type="text" id="shortcutImageUrl" placeholder="رابط الصورة">
+      </div>
+      
+      <div class="form-group">
+        <label>شكل الصورة</label>
+        <div class="shortcut-shape-selector">
+          <div class="shape-option square selected" onclick="selectShortcutShape('square')">
+            <i class="fas fa-square"></i>
+          </div>
+          <div class="shape-option rectangle" onclick="selectShortcutShape('rectangle')">
+            <i class="fas fa-stop"></i>
+          </div>
+          <div class="shape-option circle" onclick="selectShortcutShape('circle')">
+            <i class="fas fa-circle"></i>
+          </div>
+        </div>
+        <input type="hidden" id="shortcutShape" value="square">
+      </div>
+      
+      <button class="btn-submit" onclick="addShortcut()">إضافة اختصار</button>
+      <div id="shortcutsList" style="margin-top: 15px;"></div>
+    </div>
+
+    <div id="settingsTabGifts" style="display: none;">
+      <div class="form-group">
+        <label>اسم الهدية</label>
+        <input type="text" id="giftName" placeholder="مثال: وردة">
+      </div>
+      <div class="form-group">
+        <label>رابط الصورة</label>
+        <input type="text" id="giftImageUrl" placeholder="رابط صورة الهدية">
+      </div>
+      <div class="form-group">
+        <label>السعر (ذهب)</label>
+        <input type="number" id="giftPrice" value="10" min="1">
+      </div>
+      <button class="btn-submit" onclick="addGift()">إضافة هدية</button>
+      <div id="giftsList" style="margin-top: 15px;"></div>
+    </div>
+
+    <div id="settingsTabFrame" style="display: none;">
+      <div class="permissions-title"><i class="fas fa-border-all"></i> اختر إطار الغرفة</div>
+      <div class="frames-grid" id="framesGrid"></div>
+      
+      <div class="form-group" style="margin-top: 20px;">
+        <label>أو رابط صورة إطار مخصص</label>
+        <input type="text" id="customFrameUrl" placeholder="رابط صورة الإطار">
+        <small style="color: #94a3b8;">سيتم تطبيق الإطار كصورة حول الغرفة</small>
+      </div>
+      <button class="btn-submit" onclick="saveRoomFrame()">حفظ الإطار</button>
+    </div>
+
+    <div id="settingsTabEmoji" style="display: none;">
+      <div class="permissions-title"><i class="fas fa-smile"></i> إضافة إيموجي</div>
+      <div class="form-group">
+        <label>نوع الإيموجي</label>
+        <select id="emojiType">
+          <option value="text">نص إيموجي</option>
+          <option value="image">رابط صورة</option>
+        </select>
+      </div>
+      <div class="form-group" id="emojiTextGroup">
+        <label>الإيموجي</label>
+        <input type="text" id="emojiText" placeholder="مثال: 😊">
+      </div>
+      <div class="form-group" id="emojiImageGroup" style="display: none;">
+        <label>رابط الصورة</label>
+        <input type="text" id="emojiImageUrl" placeholder="رابط الصورة">
+      </div>
+      <div class="form-group">
+        <label>العرض (بكسل)</label>
+        <input type="number" id="emojiWidth" value="40" min="10" max="200">
+      </div>
+      <div class="form-group">
+        <label>الارتفاع (بكسل)</label>
+        <input type="number" id="emojiHeight" value="40" min="10" max="200">
+      </div>
+      <div class="form-group">
+        <label>تأثير الظهور</label>
+        <select id="emojiAnimation">
+          <option value="fade">تلاشي</option>
+          <option value="slideUp">صعود من الأسفل</option>
+          <option value="slideDown">نزول من الأعلى</option>
+          <option value="zoom">تكبير</option>
+          <option value="bounce">ارتداد</option>
+          <option value="spin">دوران</option>
+          <option value="pulse">نبض</option>
+          <option value="shake">اهتزاز</option>
+        </select>
+      </div>
+      <button class="btn-submit" onclick="addEmoji()">إضافة إيموجي</button>
+      <div id="emojisList" style="margin-top: 15px;"></div>
+    </div>
+
+    <div id="settingsTabAnnouncement" style="display: none;">
+      <div class="permissions-title"><i class="fas fa-bullhorn"></i> إعلان لجميع الغرف</div>
+      <div class="form-group">
+        <label>عنوان الإعلان</label>
+        <input type="text" id="announcementTitle" placeholder="عنوان الإعلان">
+      </div>
+      <div class="form-group">
+        <label>وصف الإعلان</label>
+        <textarea id="announcementDesc" rows="3" placeholder="وصف الإعلان"></textarea>
+      </div>
+      <div class="form-group">
+        <label>رابط الصورة</label>
+        <input type="text" id="announcementImage" placeholder="رابط الصورة">
+      </div>
+      <div class="form-group">
+        <label>رابط فيديو يوتيوب</label>
+        <input type="text" id="announcementVideo" placeholder="رابط فيديو يوتيوب">
+      </div>
+      <button class="btn-submit" onclick="publishAnnouncement()">نشر الإعلان</button>
+    </div>
+  </div>
+</div>
+
+<!-- لوحة الأعضاء والمحظورين -->
+<div class="members-panel" id="membersPanel">
+  <div class="panel-header">
+    <h4><i class="fas fa-users"></i> إدارة الأعضاء</h4>
+    <i class="fas fa-times close-panel" onclick="toggleMembersPanel()"></i>
+  </div>
+  <div class="panel-tabs">
+    <div class="panel-tab active" onclick="switchPanelTab('members')">
+      <i class="fas fa-user"></i> الأعضاء
+    </div>
+    <div class="panel-tab" onclick="switchPanelTab('banned')">
+      <i class="fas fa-ban"></i> المحظورون
+      <span class="banned-count" id="bannedCount">0</span>
+    </div>
+    <div class="panel-tab" onclick="switchPanelTab('ipDetect')">
+      <i class="fas fa-network-wired"></i> كشف IP
+    </div>
+  </div>
+  <div class="panel-list" id="membersList"></div>
+</div>
+
+<!-- نافذة معلومات IP والحسابات المرتبطة -->
+<div class="modal-overlay" id="ipInfoModal">
+  <div class="ip-info-popup">
+    <div class="modal-header">
+      <h3><i class="fas fa-network-wired"></i> الحسابات المرتبطة</h3>
+      <button class="close-btn" onclick="closeIpInfoModal()">&times;</button>
+    </div>
+    <div id="ipInfoContent"></div>
+  </div>
+</div>
+
+<!-- الملف الشخصي المصغر -->
+<div class="profile-popup-overlay" id="profilePopupOverlay" onclick="closeProfilePopup()"></div>
+<div class="profile-popup" id="profilePopup">
+  <div id="profilePopupContent"></div>
+</div>
+
+<!-- نافذة اختيار مستلم الهدية -->
+<div class="modal-overlay" id="giftRecipientModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 id="giftModalTitle">اختر هدية</h3>
+      <button class="close-btn" onclick="closeGiftRecipientModal()">&times;</button>
+    </div>
+    <div id="recipientList" class="panel-list" style="max-height: 300px;"></div>
+    <input type="hidden" id="selectedGiftId">
+  </div>
+</div>
+
+<!-- نافذة الإعلان -->
+<div class="announcement-overlay" id="announcementOverlay" onclick="closeAnnouncement()"></div>
+<div class="announcement-popup" id="announcementPopup">
+  <img id="announcementPopupImage" class="announcement-image" src="" style="display: none;">
+  <div id="announcementPopupVideo" style="display: none; margin-bottom: 15px;"></div>
+  <div class="announcement-title" id="announcementPopupTitle"></div>
+  <div class="announcement-desc" id="announcementPopupDesc"></div>
+  <div class="announcement-creator" id="announcementPopupCreator" style="display: none;">
+    <img id="announcementCreatorAvatar" src="" style="display: none;">
+    <span id="announcementCreatorEmoji">👤</span>
+    <span id="announcementCreatorName">المعلن</span>
+  </div>
+  <button class="announcement-close" onclick="closeAnnouncement()">حسناً</button>
+</div>
+
+<!-- غرفة الدردشة -->
+<div class="chat-room-view" id="chatRoomView">
+  <div class="room-background" id="roomBackground"></div>
+  
+  <div class="room-header">
+    <div class="back-btn" onclick="leaveRoom()">
+      <i class="fas fa-arrow-right"></i>
+    </div>
+    <div class="room-info">
+      <div class="room-title" id="currentRoomTitle">
+        <span>اسم الغرفة</span>
+        <span class="room-type-badge" id="currentRoomType">عادية</span>
+      </div>
+      <div class="room-subtitle" id="currentRoomSubtitle">0 عضو متواجد</div>
+    </div>
+    <div class="room-actions">
+         <i class="fas fa-adjust" onclick="toggleOpacitySlider()" title="شفافية الخلفية" style="color: #8b5cf6; cursor: pointer;"></i>
+      <i class="fas fa-gift" onclick="openGiftPanel()" title="الهدايا"></i>
+      <i class="fas fa-users" onclick="toggleMembersPanel()" title="الأعضاء والمحظورون"></i>
+      <i class="fas fa-cog" onclick="openRoomSettingsModal()" id="roomSettingsBtn" style="display: none;" title="الإعدادات"></i>
+    </div>
+  </div>
+  
+  <div class="owner-card" id="ownerCard" style="display: none;">
+    <div class="owner-avatar" id="ownerAvatar" onclick="showOwnerProfile()">
+      <span>👑</span>
+    </div>
+    <div class="owner-info">
+      <div class="owner-name" id="ownerName">
+        <span>اسم المالك</span>
+        <i class="fas fa-crown"></i>
+      </div>
+      <div class="owner-since" id="ownerSince">مالك الغرفة</div>
+    </div>
+    <span class="owner-badge"><i class="fas fa-star"></i> المالك</span>
+  </div>
+  
+  <div class="special-icons" id="specialIcons" style="display: none;"></div>
+  
+  <div class="messages-area" id="messagesArea">
+    <div class="empty-state">
+      <i class="fas fa-comment-dots"></i>
+      <p>لا توجد رسائل بعد</p>
+    </div>
+  </div>
+  
+  <div class="input-area">
+    <button class="emoji-btn" onclick="toggleEmojiPanel()">
+      <i class="fas fa-smile"></i>
+    </button>
+    <input type="text" id="messageInput" placeholder="اكتب رسالتك..." onkeypress="handleMessageKeyPress(event)">
+    <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+    <div class="emoji-panel" id="emojiPanel">
+      <div class="emoji-grid" id="emojiGrid"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toastMsg"></div>
+    
+   <!-- نافذة التحكم بشفافية خلفية الغرفة -->
+<div class="opacity-slider-popup" id="opacitySliderPopup" style="
+    position: fixed;
+    top: 60px;
+    left: 20px;
+    right: 20px;
+    background: #1e293b;
+    border-radius: 25px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 0 3px #8b5cf6;
+    z-index: 5000;
+    display: none;
+    max-width: 400px;
+    margin: 0 auto;
+">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h4 style="font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-adjust" style="color: #8b5cf6;"></i> شفافية الخلفية
+        </h4>
+        <i class="fas fa-times" onclick="toggleOpacitySlider()" style="cursor: pointer; color: #94a3b8; font-size: 18px;"></i>
+    </div>
+    
+    <div style="text-align: center; padding: 10px;">
+        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px;">
+            <span style="font-size: 20px;">🔲</span>
+            <input type="range" id="opacitySlider" min="0" max="100" value="25" style="
+                flex: 1;
+                height: 6px;
+                border-radius: 10px;
+                background: linear-gradient(to left, #10b981, #f59e0b, #64748b);
+                outline: none;
+                -webkit-appearance: none;
+            ">
+            <span style="font-size: 20px;">⬜</span>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <span style="font-size: 12px; color: #10b981; font-weight: 600;">
+                <i class="fas fa-eye"></i> شفاف
+            </span>
+            <span id="opacityValue" style="font-size: 16px; font-weight: 800; color: #8b5cf6;">25%</span>
+            <span style="font-size: 12px; color: #64748b; font-weight: 600;">
+                <i class="fas fa-eye-slash"></i> معتم
+            </span>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <button onclick="setRoomOpacity(0)" style="
+                flex: 1;
+                padding: 12px;
+                background: #10b981;
+                color: white;
+                border: none;
+                border-radius: 30px;
+                font-weight: 700;
+                font-size: 13px;
+                cursor: pointer;
+            ">
+                <i class="fas fa-eye"></i> شفاف 0%
+            </button>
+            <button onclick="setRoomOpacity(50)" style="
+                flex: 1;
+                padding: 12px;
+                background: #f59e0b;
+                color: white;
+                border: none;
+                border-radius: 30px;
+                font-weight: 700;
+                font-size: 13px;
+                cursor: pointer;
+            ">
+                <i class="fas fa-half"></i> نصفي 50%
+            </button>
+            <button onclick="setRoomOpacity(100)" style="
+                flex: 1;
+                padding: 12px;
+                background: #64748b;
+                color: white;
+                border: none;
+                border-radius: 30px;
+                font-weight: 700;
+                font-size: 13px;
+                cursor: pointer;
+            ">
+                <i class="fas fa-eye-slash"></i> معتم 100%
+            </button>
+        </div>
+    </div>
+</div> 
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, orderBy, onSnapshot, addDoc, deleteDoc, arrayUnion, arrayRemove, increment, where, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCPBrZMo6IYCwCDYV3HEfNcUmLUITR6VRc",
+  authDomain: "elahbes.firebaseapp.com",
+  projectId: "elahbes",
+  storageBucket: "elahbes.firebasestorage.app",
+  messagingSenderId: "800207969145",
+  appId: "1:800207969145:web:aa19b725d1c92dd48fada8",
+  measurementId: "G-EFT566SJMP"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+    // ========== نظام الكاش التلقائي للغرف ==========
+const ROOMS_CACHE_KEY = 'rooms_ui_cache';
+const ROOMS_CACHE_DURATION = 24 * 60 * 60 * 1000;
+
+const RoomsCache = {
+  save(roomsHTML) {
+    try {
+      const cache = { html: roomsHTML, timestamp: Date.now() };
+      localStorage.setItem(ROOMS_CACHE_KEY, JSON.stringify(cache));
+    } catch (e) {}
+  },
+  load() {
+    try {
+      const cached = localStorage.getItem(ROOMS_CACHE_KEY);
+      if (!cached) return null;
+      const { html, timestamp } = JSON.parse(cached);
+      if (Date.now() - timestamp > ROOMS_CACHE_DURATION) {
+        localStorage.removeItem(ROOMS_CACHE_KEY);
+        return null;
+      }
+      return html;
+    } catch (e) { return null; }
+  }
+};
+
+// ✅ عرض الكاش فوراً عند فتح الصفحة
+(function() {
+  const cachedHTML = RoomsCache.load();
+  if (cachedHTML) {
+    document.getElementById('roomsContainer').innerHTML = cachedHTML;
+  }
+})();
+const roomImages = [
+  'https://images.pexels.com/photos/1103970/pexels-photo-1103970.jpeg',
+  'https://images.pexels.com/photos/2478248/pexels-photo-2478248.jpeg',
+  'https://images.pexels.com/photos/346529/pexels-photo-346529.jpeg',
+  'https://images.pexels.com/photos/15286/pexels-photo.jpg',
+  'https://images.pexels.com/photos/3244513/pexels-photo-3244513.jpeg',
+  'https://images.pexels.com/photos/2387873/pexels-photo-2387873.jpeg',
+  'https://images.pexels.com/photos/1366919/pexels-photo-1366919.jpeg',
+  'https://images.pexels.com/photos/1659438/pexels-photo-1659438.jpeg',
+  'https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg',
+  'https://images.pexels.com/photos/206359/pexels-photo-206359.jpeg'
+];
+
+const iconTypes = ['lion', 'fish', 'crown', 'rainbow', 'tree', 'dark'];
+const iconNames = { lion: 'أسد', fish: 'سمكة', crown: 'تاج', rainbow: 'قوس قزح', tree: 'شجرة', dark: 'ظلام' };
+const frameNames = ['ذهبي', 'بنفسجي', 'زمردي', 'وردي', 'أزرق', 'أحمر'];
+
+let currentUser = null;
+let currentUserData = null;
+let resources = { gold: 0 };
+let rooms = [];
+let currentRoom = null;
+let currentRoomId = null;
+let unsubscribeMessages = null;
+let unsubscribeRoom = null;
+let searchTerm = '';
+let selectedImage = roomImages[0];
+let currentPanelTab = 'members';
+let bannedUsersData = [];
+let currentSettingsTab = 'general';
+let selectedFrame = 1;
+let selectedShortcutShape = 'square';
+let showMonitorMessages = false;
+let globalAnnouncement = null;
+let dismissedAnnouncements = JSON.parse(localStorage.getItem('dismissedAnnouncements') || '[]');
+let presenceInterval = null;
+let offlineTimer = null;
+let isOnline = true;
+
+// ========== دوال مساعدة ==========
+function showToast(msg, isSuccess = true) {
+  const t = document.getElementById('toastMsg');
+  if (!t) return;
+  t.textContent = msg;
+  t.style.background = isSuccess ? '#10b981' : '#ef4444';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+window.goBack = function() {
+  if (document.referrer && document.referrer.includes(window.location.hostname)) {
+    window.history.back();
+  } else {
+    showToast('لا توجد صفحة سابقة للرجوع إليها');
+  }
+};
+
+function getIdClass(userId) {
+  if (!userId) return '';
+  const idStr = String(userId);
+  const digitCount = idStr.replace(/\D/g, '').length;
+  if (digitCount === 1) return 'id-1-digit';
+  if (digitCount === 2) return 'id-2-digit';
+  if (digitCount === 3) return 'id-3-digit';
+  return '';
+}
+
+function extractYoutubeId(url) {
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = url.match(regExp);
+  return (match && match[2].length === 11) ? match[2] : null;
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60), s = seconds % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function getIconFA(type) {
+  const icons = { lion: 'paw', fish: 'fish', crown: 'crown', rainbow: 'rainbow', tree: 'tree', dark: 'moon' };
+  return icons[type] || 'star';
+}
+
+    // ========== مركز الإعدادات ==========
+async function loadGlobalSettings() {
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "allow_posting"));
+    if (snap.exists()) window.GLOBAL_allowPosting = snap.data().value;
+    else window.GLOBAL_allowPosting = true;
+  } catch(e) { window.GLOBAL_allowPosting = true; }
+
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "allow_comments"));
+    window.GLOBAL_allowComments = snap.exists() ? snap.data().value : true;
+  } catch(e) { window.GLOBAL_allowComments = true; }
+
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "allow_stories"));
+    window.GLOBAL_allowStories = snap.exists() ? snap.data().value : true;
+  } catch(e) { window.GLOBAL_allowStories = true; }
+
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "allow_create_rooms"));
+    window.GLOBAL_allowCreateRooms = snap.exists() ? snap.data().value : true;
+  } catch(e) { window.GLOBAL_allowCreateRooms = true; }
+
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "registration_open"));
+    window.GLOBAL_registrationOpen = snap.exists() ? snap.data().value : true;
+  } catch(e) { window.GLOBAL_registrationOpen = true; }
+
+  // القيود
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "min_email_len"));
+    window.GLOBAL_minEmailLen = snap.exists() ? snap.data().value : 5;
+  } catch(e) { window.GLOBAL_minEmailLen = 5; }
+
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "min_pass_len"));
+    window.GLOBAL_minPassLen = snap.exists() ? snap.data().value : 6;
+  } catch(e) { window.GLOBAL_minPassLen = 6; }
+
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "banned_passwords"));
+    window.GLOBAL_bannedPasswords = snap.exists() ? snap.data().value : [];
+  } catch(e) { window.GLOBAL_bannedPasswords = []; }
+
+  // الموارد الافتراضية
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "default_money"));
+    window.GLOBAL_defaultMoney = snap.exists() ? snap.data().value : 1000;
+  } catch(e) { window.GLOBAL_defaultMoney = 1000; }
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "default_gold"));
+    window.GLOBAL_defaultGold = snap.exists() ? snap.data().value : 10;
+  } catch(e) { window.GLOBAL_defaultGold = 10; }
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "default_elixir"));
+    window.GLOBAL_defaultElixir = snap.exists() ? snap.data().value : 10;
+  } catch(e) { window.GLOBAL_defaultElixir = 10; }
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "default_oil"));
+    window.GLOBAL_defaultOil = snap.exists() ? snap.data().value : 10;
+  } catch(e) { window.GLOBAL_defaultOil = 10; }
+  try {
+    const snap = await getDoc(doc(db, "admin_settings", "default_ddo"));
+    window.GLOBAL_defaultDdo = snap.exists() ? snap.data().value : 0;
+  } catch(e) { window.GLOBAL_defaultDdo = 0; }
+}
+
+// استدعها عند بداية التطبيق
+loadGlobalSettings();
+// ========== نظام الإطارات والصور (نفس الأثرياء) ==========
+function renderAvatarWithFrame(user, size = 'md') {
+  if (!user) return '';
+  const sizes = { sm: { wrapper: 35, photo: 30, emoji: 18 }, md: { wrapper: 45, photo: 40, emoji: 22 }, lg: { wrapper: 60, photo: 54, emoji: 30 } };
+  const s = sizes[size] || sizes.md;
+  const customFrame = user.colors?.frame;
+  const frameHtml = (customFrame && customFrame !== '#0f172a' && customFrame.startsWith('http')) 
+    ? `<div class="avatar-frame custom-frame"><img src="${customFrame}" alt="frame"></div>`
+    : `<div class="avatar-frame"></div>`;
+  const photoHtml = (user.avatarType === 'image' && user.avatarUrl)
+    ? `<img src="${user.avatarUrl}" class="user-photo" style="width:${s.photo}px;height:${s.photo}px;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">`
+    : '';
+  const emojiHtml = `<span class="user-emoji" style="width:${s.photo}px;height:${s.photo}px;font-size:${s.emoji}px;${photoHtml ? 'display:none;' : ''}">${user.emoji || '👤'}</span>`;
+  return `<div class="avatar-wrapper" style="width:${s.wrapper}px;height:${s.wrapper}px;">${frameHtml}${photoHtml}${emojiHtml}</div>`;
+}
+
+function renderUserName(user, type = 'inline') {
+  if (!user) return '';
+  const nameImage = user.nameImage;
+  const displayName = user.username || user.displayName || 'مستخدم';
+  const classes = { inline: 'name-image', owner: 'owner-name-image', message: 'message-name-image' };
+  const imgClass = classes[type] || 'name-image';
+  if (nameImage && nameImage.startsWith('http')) {
+    return `<span class="has-name-image"><span class="text-name" style="display:none;">${displayName}</span><img src="${nameImage}" class="${imgClass}" alt="${displayName}" onerror="this.style.display='none';this.parentElement.querySelector('.text-name').style.display='inline-block';"></span>`;
+  }
+  return `<span class="text-name">${displayName}</span>`;
+}
+
+// ========== تحميل بيانات المستخدم ==========
+async function loadUserData(uid) {
+  try {
+    const userDoc = await getDoc(doc(db, "users", uid));
+    if (userDoc.exists()) currentUserData = userDoc.data();
+    const resDoc = await getDoc(doc(db, "resources", uid));
+    if (resDoc.exists()) resources = resDoc.data();
+  } catch (e) {
+    console.error("خطأ في تحميل بيانات المستخدم:", e);
+  }
+}
+
+async function loadBannedUsersData(bannedUids) {
+  bannedUsersData = [];
+  for (const uid of bannedUids) {
+    const userDoc = await getDoc(doc(db, "users", uid));
+    if (userDoc.exists()) {
+      bannedUsersData.push({ uid, ...userDoc.data() });
+    } else {
+      bannedUsersData.push({ uid, username: 'مستخدم محظور', emoji: '🚫' });
+    }
+  }
+}
+
+// ========== نظام الحضور والخروج التلقائي ==========
+async function updatePresence(status = 'online') {
+  if (!currentUser) return;
+  const presenceRef = doc(db, "presence", currentUser.uid);
+  await setDoc(presenceRef, { uid: currentUser.uid, status: status, lastSeen: Date.now(), currentRoom: status === 'online' ? currentRoomId : null }, { merge: true });
+}
+
+function startPresenceSystem() {
+  if (presenceInterval) clearInterval(presenceInterval);
+  updatePresence('online');
+  presenceInterval = setInterval(() => { if (isOnline) updatePresence('online'); }, 60000);
+}
+
+function handleOnlineStatus() {
+  window.addEventListener('online', () => {
+    isOnline = true;
+    if (offlineTimer) { clearTimeout(offlineTimer); offlineTimer = null; }
+    updatePresence('online');
+    showToast('تم استعادة الاتصال', true);
+  });
+  window.addEventListener('offline', () => {
+    isOnline = false;
+    showToast('انقطع الاتصال بالإنترنت', false);
+    offlineTimer = setTimeout(() => {
+      autoLogoutFromAllRooms();
+      showToast('تم تسجيل خروجك تلقائياً لانقطاع الاتصال', false);
+    }, 300000);
+  });
+}
+
+async function autoLogoutFromAllRooms() {
+  if (!currentUser) return;
+  try {
+    const roomsSnap = await getDocs(collection(db, "rooms"));
+    const batch = writeBatch(db);
+    roomsSnap.forEach(roomDoc => {
+      const room = roomDoc.data();
+      const members = room.members || [];
+      const updatedMembers = members.filter(m => m.uid !== currentUser.uid);
+      if (members.length !== updatedMembers.length) batch.update(roomDoc.ref, { members: updatedMembers });
+    });
+    await batch.commit();
+    if (currentRoomId) {
+      await addDoc(collection(db, "rooms", currentRoomId, "messages"), {
+        uid: 'system', name: currentUserData?.username || 'مستخدم',
+        text: `👋 ${currentUserData?.username || 'مستخدم'} غادر الغرفة (انقطع الاتصال)`,
+        type: 'leave', timestamp: Date.now()
+      });
+    }
+    await updatePresence('offline');
+  } catch (e) {}
+}
+
+async function leaveOtherRooms() {
+  if (!currentUser || !currentRoomId) return;
+  try {
+    const roomsSnap = await getDocs(collection(db, "rooms"));
+    const batch = writeBatch(db);
+    for (const roomDoc of roomsSnap.docs) {
+      if (roomDoc.id === currentRoomId) continue;
+      const room = roomDoc.data();
+      const members = room.members || [];
+      const memberIndex = members.findIndex(m => m.uid === currentUser.uid);
+      if (memberIndex !== -1) {
+        const updatedMembers = members.filter(m => m.uid !== currentUser.uid);
+        batch.update(roomDoc.ref, { members: updatedMembers });
+        await addDoc(collection(db, "rooms", roomDoc.id, "messages"), {
+          uid: 'system', name: currentUserData?.username || 'مستخدم',
+          text: `👋 ${currentUserData?.username || 'مستخدم'} انتقل إلى غرفة أخرى`,
+          type: 'leave', timestamp: Date.now()
+        });
+      }
+    }
+    await batch.commit();
+  } catch (e) {}
+}
+
+// ========== ترتيب الغرف حسب التفاعل ==========
+function subscribeToRooms() {
+  const roomsQuery = query(collection(db, "rooms"));
+  onSnapshot(roomsQuery, (snapshot) => {
+    rooms = [];
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      rooms.push({ id: doc.id, ...data, activityScore: (data.messageCount || 0) + (data.members?.length || 0) * 2 });
+    });
+    rooms.sort((a, b) => {
+      if (b.activityScore !== a.activityScore) return b.activityScore - a.activityScore;
+      return (b.lastMessageTime || b.createdAt || 0) - (a.lastMessageTime || a.createdAt || 0);
+    });
+    renderRooms();
+  });
+}
+
+function renderRooms() {
+  const container = document.getElementById('roomsContainer');
+  let filtered = rooms.filter(r => (r.name || '').includes(searchTerm) || (r.description || '').includes(searchTerm));
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty-state"><i class="fas fa-comments"></i><p>لا توجد غرف</p></div>`;
+    return;
+  }
+  let html = '';
+  for (let i = 0; i < filtered.length; i += 2) {
+    html += '<div class="rooms-row">';
+    html += renderRoomCard(filtered[i]);
+    if (filtered[i + 1]) html += renderRoomCard(filtered[i + 1]);
+    html += '</div>';
+  }
+  container.innerHTML = html;
+
+// ✅ حفظ تلقائي في الكاش
+if (!searchTerm) {
+  RoomsCache.save(html);
+}
+}
+
+ function renderRoomCard(room) {
+  const frameClass = room.frame ? `frame${room.frame}` : '';
+  const customFrameStyle = room.customFrame ? `box-shadow: 0 0 0 3px transparent; border-image: url('${room.customFrame}') 30 round;` : '';
+  const imageUrl = room.roomImage || room.image || roomImages[0];
+  const isActive = (Date.now() - (room.lastMessageTime || room.createdAt)) < 3600000;
+  const inactiveClass = isActive ? '' : 'inactive';
+  const memberCount = (room.members || []).length;
+  const capacity = room.capacity || 50;
+  return `
+    <div class="room-card ${room.type || 'normal'} ${frameClass} ${inactiveClass}" style="${customFrameStyle}" onclick="requestJoinRoom('${room.id}')">
+      <div class="room-image"><img src="${imageUrl}" onerror="this.src='${roomImages[0]}'"></div>
+      <div class="room-info-content">
+        <div class="room-name-wrapper">
+          <div class="marquee-name">${room.name || 'غرفة'} ${room.password ? '🔒' : ''}</div>
+        </div>
+        <div class="room-desc">${room.description || 'لا يوجد وصف'}</div>
+      </div>
+      <div class="room-stats">
+        <div class="room-members"><i class="fas fa-users"></i> ${memberCount}/${capacity}</div>
+        <span class="room-type-badge ${room.type || 'normal'}">${room.type === 'advanced' ? '✨ متطورة' : '📌 عامة'}</span>
+      </div>
+    </div>
+  `;
+
+}
+
+window.filterRooms = () => { searchTerm = document.getElementById('searchRoomsInput')?.value || ''; renderRooms(); };
+window.refreshRooms = () => { renderRooms(); showToast('تم التحديث'); };
+
+// ========== إنشاء غرفة ==========
+window.openCreateRoomModal = () => {
+  const selector = document.getElementById('imageSelector');
+  selector.innerHTML = roomImages.map(img => `<div class="image-option ${selectedImage === img ? 'selected' : ''}" onclick="selectRoomImage('${img}')"><img src="${img}" onerror="this.src='${roomImages[0]}'"></div>`).join('');
+  document.getElementById('createRoomModal')?.classList.add('active');
+};
+
+window.selectRoomImage = (img) => { selectedImage = img; document.querySelectorAll('.image-option').forEach(el => el.classList.remove('selected')); event.target.closest('.image-option')?.classList.add('selected'); };
+window.updateRoomPrice = () => { document.getElementById('roomPrice').textContent = document.getElementById('roomType')?.value === 'normal' ? '25' : '50'; };
+window.closeCreateRoomModal = () => document.getElementById('createRoomModal')?.classList.remove('active');
+
+window.createRoom = async () => {
+        try {
+      const snap = await getDoc(doc(db, "admin_settings", "allow_create_rooms"));
+      if (snap.exists() && snap.data().value === false) {
+        showToast('🚫 إنشاء الغرف معلق حالياً من قبل الإدارة', false);
+        return;
+      }
+    } catch(e) {}
+  const name = document.getElementById('roomName')?.value.trim();
+  if (!name) { showToast('الرجاء إدخال اسم الغرفة', false); return; }
+  const type = document.getElementById('roomType')?.value || 'normal';
+  const price = type === 'normal' ? 25 : 50;
+  if ((resources.gold || 0) < price) { showToast('رصيد الذهب غير كافٍ', false); return; }
+  const room = {
+    name, image: selectedImage, roomImage: selectedImage,
+    description: document.getElementById('roomDesc')?.value.trim() || '',
+    capacity: parseInt(document.getElementById('roomCapacity')?.value || '50'),
+    welcomeMessage: document.getElementById('welcomeMessage')?.value.trim() || 'مرحباً بك!',
+    password: document.getElementById('roomPassword')?.value.trim() || null,
+    type, ownerId: currentUser.uid, ownerName: currentUserData?.username || 'المالك',
+    ownerAvatar: currentUserData?.avatarUrl || null, ownerAvatarType: currentUserData?.avatarType || 'emoji',
+    ownerEmoji: currentUserData?.emoji || '👑', ownerColors: currentUserData?.colors || {},
+    ownerNameImage: currentUserData?.nameImage || null,
+    moderators: [], bannedUsers: [],
+    members: [{
+      uid: currentUser.uid, name: currentUserData?.username || 'مستخدم',
+      avatar: currentUserData?.avatarUrl || '', avatarType: currentUserData?.avatarType || 'emoji',
+      emoji: currentUserData?.emoji || '👤', colors: currentUserData?.colors || {},
+      nameImage: currentUserData?.nameImage || null, role: 'owner', joinedAt: Date.now()
+    }],
+    background: null, iconOccupants: {}, createdAt: Date.now(),
+    textStyles: { ownerColor: '#4ade80', ownerSize: 16, modColor: '#f87171', modSize: 15, memberColor: '#bae6fd', memberSize: 14, fontFamily: "'Segoe UI', 'Tajawal'" },
+    bannedWords: [], monitoredWords: [], shortcuts: {}, gifts: [], monitorLogs: [], frame: 1, customFrame: null, emojis: []
+  };
+  await updateDoc(doc(db, "resources", currentUser.uid), { gold: increment(-price) });
+  resources.gold -= price;
+  await addDoc(collection(db, "rooms"), room);
+  closeCreateRoomModal();
+  showToast('تم إنشاء الغرفة!');
+};
+
+// ========== الانضمام للغرفة ==========
+    window.requestJoinRoom = (roomId) => { joinRoom(roomId); }
+window.requestJoinRoom = (roomId) => {
+  const room = rooms.find(r => r.id === roomId);
+  if (!room) return;
+  if ((room.members || []).length >= (room.capacity || 50)) { showToast('الغرفة ممتلئة', false); return; }
+  if ((room.bannedUsers || []).includes(currentUser.uid)) { showToast('أنت محظور من هذه الغرفة', false); return; }
+  if (room.password) {
+    document.getElementById('targetRoomId').value = roomId;
+    document.getElementById('passwordModal')?.classList.add('active');
+  } else {
+    joinRoom(roomId);
+  }
+};
+
+window.closePasswordModal = () => document.getElementById('passwordModal')?.classList.remove('active');
+
+window.joinWithPassword = () => {
+  const roomId = document.getElementById('targetRoomId')?.value;
+  const password = document.getElementById('roomPasswordInput')?.value;
+  const room = rooms.find(r => r.id === roomId);
+  if (room?.password === password) { closePasswordModal(); joinRoom(roomId); }
+  else { showToast('الرمز السري غير صحيح', false); }
+};
+
+async function joinRoom(roomId) {
+  const room = rooms.find(r => r.id === roomId);
+  if (!room) return;
+  await leaveOtherRooms();
+  const existingMember = (room.members || []).find(m => m.uid === currentUser.uid);
+  if (!existingMember) {
+    let userIP = 'غير معروف', deviceInfo = 'غير معروف';
+    try { const ipRes = await fetch('https://api.ipify.org?format=json'); const ipData = await ipRes.json(); userIP = ipData.ip; deviceInfo = navigator.userAgent; } catch (e) {}
+    await updateDoc(doc(db, "rooms", roomId), {
+      members: arrayUnion({
+        uid: currentUser.uid, name: currentUserData?.username || 'مستخدم',
+        avatar: currentUserData?.avatarUrl || '', avatarType: currentUserData?.avatarType || 'emoji',
+        emoji: currentUserData?.emoji || '👤', colors: currentUserData?.colors || {},
+        nameImage: currentUserData?.nameImage || null, role: 'member', joinedAt: Date.now(), ip: userIP, device: deviceInfo
+      })
+    });
+    await sendJoinMessage(roomId, currentUserData);
+  }
+  openChatRoom(roomId);
+}
+
+async function sendJoinMessage(roomId, userData) {
+  await addDoc(collection(db, "rooms", roomId, "messages"), {
+    uid: 'system', name: userData.username || 'مستخدم',
+    avatar: userData.avatarType === 'image' ? userData.avatarUrl : null,
+    avatarType: userData.avatarType || 'emoji', emoji: userData.emoji || '👤',
+    colors: userData.colors || { frame: '#fbbf24' }, nameImage: userData.nameImage || null,
+    text: `👑 ${userData.username || 'مستخدم'} انضم إلى الغرفة`, type: 'join', timestamp: Date.now()
+  });
+}
+
+async function sendLeaveMessage(roomId, userData) {
+  await addDoc(collection(db, "rooms", roomId, "messages"), {
+    uid: 'system', name: userData.username || 'مستخدم',
+    avatar: userData.avatarType === 'image' ? userData.avatarUrl : null,
+    avatarType: userData.avatarType || 'emoji', emoji: userData.emoji || '👤',
+    colors: userData.colors || { frame: '#fbbf24' }, nameImage: userData.nameImage || null,
+    text: `👋 ${userData.username || 'مستخدم'} غادر الغرفة`, type: 'leave', timestamp: Date.now()
+  });
+}
+
+// ========== فتح غرفة الدردشة ==========
+function openChatRoom(roomId) {
+  document.querySelector('.rooms-header').style.display = 'none';
+  document.querySelector('.search-section').style.display = 'none';
+  document.querySelector('.rooms-container').style.display = 'none';
+  currentRoomId = roomId;
+  if (unsubscribeRoom) unsubscribeRoom();
+  unsubscribeRoom = onSnapshot(doc(db, "rooms", roomId), async (docSnap) => {
+    if (docSnap.exists()) {
+      currentRoom = { id: roomId, ...docSnap.data() };
+      await loadBannedUsersData(currentRoom.bannedUsers || []);
+      updateRoomUI();
+      renderSpecialIcons();
+      renderPanelList();
+      updateMembersCount();
+      loadSettingsValues();
+      renderEmojiPanel();
+    }
+  });
+  document.getElementById('chatRoomView')?.classList.add('active');
+  subscribeToMessages(roomId);
+}
+
+function updateRoomUI() {
+  if (!currentRoom) return;
+  const bgEl = document.getElementById('roomBackground');
+  if (currentRoom.background) bgEl.style.backgroundImage = `url('${currentRoom.background}')`; else bgEl.style.backgroundImage = 'none';
+  const isOwner = currentRoom.ownerId === currentUser.uid;
+  const isModerator = (currentRoom.moderators || []).includes(currentUser.uid);
+  document.getElementById('roomSettingsBtn').style.display = (isOwner || isModerator) ? 'block' : 'none';
+  const memberCount = (currentRoom.members || []).length;
+  document.getElementById('currentRoomSubtitle').innerHTML = `<i class="fas fa-user"></i> ${memberCount}`;
+  const ownerCard = document.getElementById('ownerCard');
+  const ownerAvatar = document.getElementById('ownerAvatar');
+  const ownerName = document.getElementById('ownerName');
+  const ownerData = { uid: currentRoom.ownerId, username: currentRoom.ownerName || 'المالك', avatarUrl: currentRoom.ownerAvatar, avatarType: currentRoom.ownerAvatarType || 'emoji', emoji: currentRoom.ownerEmoji || '👑', colors: currentRoom.ownerColors || {}, nameImage: currentRoom.ownerNameImage || null };
+  ownerAvatar.innerHTML = renderAvatarWithFrame(ownerData, 'lg');
+  ownerAvatar.style.border = 'none';
+  ownerAvatar.style.background = 'transparent';
+  ownerAvatar.onclick = () => showMemberProfile(currentRoom.ownerId);
+  const styles = currentRoom.textStyles || {};
+  const ownerNameData = { username: currentRoom.ownerName || 'المالك', nameImage: currentRoom.ownerNameImage };
+  ownerName.innerHTML = `<i class="fas fa-crown"></i><span style="color: ${styles.ownerColor || '#e0f7fa'}; cursor: pointer;" onclick="showMemberProfile('${currentRoom.ownerId}')">${renderUserName(ownerNameData, 'owner')}</span>`;
+  ownerCard.style.display = 'flex';
+  ownerCard.style.position = 'static';
+  ownerCard.style.transform = 'none';
+  ownerCard.style.background = 'transparent';
+  ownerCard.style.padding = '0';
+  ownerCard.style.margin = '0 8px';
+  ownerCard.style.border = 'none';
+  ownerCard.style.gap = '5px';
+  document.getElementById('currentRoomTitle').innerHTML = `<span>${currentRoom.name || 'الغرفة'}</span><span class="room-type-badge ${currentRoom.type || 'normal'}">${currentRoom.type === 'advanced' ? '✨' : ''}</span>`;
+}
+
+window.showOwnerProfile = () => { if (currentRoom?.ownerId) showMemberProfile(currentRoom.ownerId); };
+
+// ========== الأيقونات الخاصة ==========
+function renderSpecialIcons() {
+  const container = document.getElementById('specialIcons');
+  if (!container) return;
+  const isAdvanced = currentRoom?.type === 'advanced';
+  container.style.display = isAdvanced ? 'flex' : 'none';
+  if (!isAdvanced) return;
+  const occupants = currentRoom?.iconOccupants || {};
+  container.innerHTML = iconTypes.map(type => {
+    const occupant = occupants[type];
+    const isOccupied = occupant && occupant.uid;
+    const isMe = isOccupied && occupant.uid === currentUser.uid;
+    const timeLeft = isMe ? Math.max(0, 3600 - Math.floor((Date.now() - occupant.joinedAt) / 1000)) : 0;
+    const earned = isMe ? Math.floor((Date.now() - occupant.joinedAt) / 3600000) : 0;
+    return `<div class="special-icon ${type} ${isOccupied ? 'occupied' : ''}" onclick="${isOccupied && !isMe ? `showMemberProfile('${occupant.uid}')` : `handleIconClick('${type}')`}">${isOccupied ? (occupant.avatar ? `<img src="${occupant.avatar}">` : `<div class="icon-content"><span>${occupant.emoji || '👤'}</span></div>`) : `<i class="fas fa-${getIconFA(type)}"></i>`}${isMe ? `<span class="timer-badge">${formatTime(timeLeft)}</span><span class="reward-badge">+${earned}</span>` : ''}</div>`;
+  }).join('');
+}
+
+window.handleIconClick = async (iconType) => {
+  if (!currentRoom || currentRoom.type !== 'advanced') return;
+  const occupants = currentRoom.iconOccupants || {};
+  const existing = occupants[iconType];
+  if (existing) { showMemberProfile(existing.uid); return; }
+  for (const [type, occupant] of Object.entries(occupants)) {
+    if (occupant?.uid === currentUser.uid) {
+      const earned = Math.floor((Date.now() - occupant.joinedAt) / 3600000);
+      if (earned > 0) { await updateDoc(doc(db, "resources", currentUser.uid), { gold: increment(earned) }); resources.gold += earned; showToast(`ربحت ${earned} ذهب!`, true); }
+      const newOccupants = { ...occupants }; delete newOccupants[type];
+      await updateDoc(doc(db, "rooms", currentRoomId), { iconOccupants: newOccupants });
+      return;
+    }
+  }
+  const newOccupants = { ...occupants, [iconType]: { uid: currentUser.uid, name: currentUserData?.username, avatar: currentUserData?.avatarType === 'image' ? currentUserData?.avatarUrl : null, emoji: currentUserData?.emoji, joinedAt: Date.now() } };
+  await updateDoc(doc(db, "rooms", currentRoomId), { iconOccupants: newOccupants });
+  showToast(`انضممت إلى أيقونة ${iconNames[iconType]}!`, true);
+};
+
+// ========== الرسائل ==========
+function subscribeToMessages(roomId) {
+  if (unsubscribeMessages) unsubscribeMessages();
+  const msgQuery = query(collection(db, "rooms", roomId, "messages"), orderBy("timestamp", "asc"));
+  unsubscribeMessages = onSnapshot(msgQuery, (snapshot) => {
+    const area = document.getElementById('messagesArea');
+    if (snapshot.empty) { area.innerHTML = `<div class="empty-state"><i class="fas fa-comment-dots"></i><p>لا توجد رسائل بعد</p></div>`; return; }
+    let html = '';
+    const styles = currentRoom?.textStyles || {};
+    const bannedWords = currentRoom?.bannedWords || [];
+    const monitoredWords = currentRoom?.monitoredWords || [];
+    const shortcuts = currentRoom?.shortcuts || {};
+    
+    snapshot.forEach(doc => {
+      const msg = doc.data();
+      if (msg.type === 'join' || msg.type === 'leave') {
+        const isJoin = msg.type === 'join';
+        const userData = { uid: msg.uid, username: msg.name, avatarUrl: msg.avatar, avatarType: msg.avatarType || 'emoji', emoji: msg.emoji || '👤', colors: msg.colors || {}, nameImage: msg.nameImage };
+        html += `<div style="display:flex;justify-content:center;margin:10px 0"><div style="display:flex;align-items:center;gap:10px;background:${isJoin?'rgba(34,197,94,0.15)':'rgba(239,68,68,0.15)'};border-right:4px solid ${isJoin?'#22c55e':'#ef4444'};border-radius:50px;padding:6px 15px"><div style="width:35px;height:35px;border-radius:50%;overflow:visible;background:transparent;" onclick="showMemberProfile('${msg.uid}')">${renderAvatarWithFrame(userData, 'sm')}</div><span style="color:gold;font-weight:700">${msg.text}</span><span>${isJoin?'👑':'👋'}</span></div></div>`;
+        return;
+      }
+      
+      const isMsgOwner = msg.uid === currentRoom?.ownerId;
+      const isMsgModerator = (currentRoom?.moderators || []).includes(msg.uid);
+      const isCurrentUser = msg.uid === currentUser?.uid;
+      let nameEffectClass = 'member-name-effect', nameColor = styles.memberColor || '#bae6fd', nameSize = styles.memberSize || 14;
+      if (isMsgOwner) { nameEffectClass = 'owner-name-effect'; nameColor = styles.ownerColor || '#4ade80'; nameSize = styles.ownerSize || 16; }
+      else if (isMsgModerator) { nameEffectClass = 'moderator-name-effect'; nameColor = styles.modColor || '#f87171'; nameSize = styles.modSize || 15; }
+      
+      const userData = { uid: msg.uid, username: msg.name, avatarUrl: msg.avatar, avatarType: msg.avatarType || 'emoji', emoji: msg.emoji || '👤', colors: msg.colors || {}, nameImage: msg.nameImage };
+      
+      let messageContent = msg.text || '';
+      
+      // تطبيق الاختصارات
+      Object.entries(shortcuts).forEach(([key, value]) => {
+        if (messageContent.includes(key)) {
+          if (typeof value === 'object' && value.type === 'image') {
+            const shapeStyle = value.shape === 'circle' ? 'border-radius:50%;' : (value.shape === 'rectangle' ? 'border-radius:5px; width:60px;' : 'border-radius:5px;');
+            messageContent = messageContent.replace(new RegExp(key, 'g'), `<img src="${value.url}" style="width:40px;height:40px;object-fit:cover;${shapeStyle}">`);
+          } else {
+            messageContent = messageContent.replace(new RegExp(key, 'g'), value);
+          }
+        }
+      });
+      
+      // فلترة الكلمات المحظورة
+      bannedWords.forEach(word => {
+        const regex = new RegExp(word, 'gi');
+        messageContent = messageContent.replace(regex, '***');
+      });
+      
+      // مراقبة الكلمات
+      monitoredWords.forEach(word => {
+        if (messageContent.toLowerCase().includes(word.toLowerCase())) {
+          addToMonitorLogs(msg.uid, msg.name, msg.emoji, messageContent, [word]);
+        }
+      });
+      
+      // معالجة الروابط
+      const urlRegex = /(https?:\/\/[^\s]+)/g;
+      messageContent = messageContent.replace(urlRegex, (url) => {
+        if (url.match(/\.(jpeg|jpg|gif|png|webp)$/i)) {
+          return `<div class="message-media"><img src="${url}" onclick="window.open('${url}')" onerror="this.style.display='none'"></div>`;
+        } else if (url.includes('youtube.com') || url.includes('youtu.be')) {
+          const videoId = extractYoutubeId(url);
+          if (videoId) {
+            return `<div class="message-media"><iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen></iframe></div>`;
+          }
+        }
+        return `<a href="${url}" target="_blank" style="color: #60a5fa;">${url}</a>`;
+      });
+      
+      // إضافة زر الحذف لصاحب الرسالة أو المشرفين
+      const canDelete = isCurrentUser || isMsgOwner || (currentRoom?.ownerId === currentUser?.uid) || (currentRoom?.moderators || []).includes(currentUser?.uid);
+      const deleteButton = canDelete ? `<i class="fas fa-trash" style="cursor:pointer; color:#ef4444; font-size:12px; margin-right:5px;" onclick="deleteMessage('${doc.id}')" title="حذف الرسالة"></i>` : '';
+      window.sendEmoji=async(index)=>{const emojis=currentRoom?.emojis||[];const emoji=emojis[index];if(!emoji)return;document.getElementById('emojiPanel').classList.remove('active');let content=emoji.value;if(emoji.type==='image'){content=`<img src="${emoji.value}" style="width:${emoji.width||40}px;height:${emoji.height||40}px;object-fit:contain;animation:${emoji.animation||'fade'} 0.5s ease;"/>`}await addDoc(collection(db,"rooms",currentRoomId,"messages"),{uid:currentUser.uid,name:currentUserData?.username||'مستخدم',avatar:currentUserData?.avatarUrl||'',avatarType:currentUserData?.avatarType||'emoji',emoji:currentUserData?.emoji||'👤',colors:currentUserData?.colors||{},text:content,timestamp:Date.now()})}
+      html +=
+      `<div class="message-item"><div class="message-avatar" onclick="showMemberProfile('${msg.uid}')">${renderAvatarWithFrame(userData, 'md')}</div><div class="message-content"><div class="message-header"><span class="message-sender ${nameEffectClass}" style="color: ${nameColor}; font-size: ${nameSize}px; font-family: ${styles.fontFamily};" onclick="showMemberProfile('${msg.uid}')">${renderUserName(userData, 'message')}</span>${isMsgOwner?'<span class="message-badge owner"><i class="fas fa-crown"></i> مالك</span>':''}${isMsgModerator&&!isMsgOwner?'<span class="message-badge moderator"><i class="fas fa-shield-alt"></i> مشرف</span>':''}<span class="message-time">${msg.timestamp?new Date(msg.timestamp).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}):''}</span>${deleteButton}</div><div class="message-text">${messageContent}</div></div></div>`;
+    });
+    area.innerHTML = html;
+    area.scrollTop = area.scrollHeight;
+  });
+}
+async function sendEmoji(i){const e=currentRoom?.emojis[i];if(!e)return;document.getElementById('emojiPanel')?.classList.remove('active');await addDoc(collection(db,"rooms",currentRoomId,"messages"),{uid:currentUser.uid,name:currentUserData?.username,avatar:currentUserData?.avatarUrl,emoji:currentUserData?.emoji,text:e.type==='image'?`<img src="${e.value}" style="width:${e.width}px;height:${e.height}px;animation:${e.animation} 0.5s;object-fit:contain;border-radius:15px;cursor:pointer;" onclick="window.open(this.src)"/>`:e.value,timestamp:Date.now()})}
+function addToMonitorLogs(uid,name,emoji,message,detectedWords){if(!currentRoom)return;const member=currentRoom.members?.find(m=>m.uid===uid)||{};const log={uid,userName:name,userEmoji:emoji,userAvatar:member.avatar||null,userAvatarType:member.avatarType||'emoji',message,detectedWords:[...new Set(detectedWords)],timestamp:Date.now()};updateDoc(doc(db,"rooms",currentRoomId),{monitorLogs:arrayUnion(log)})}
+window.deleteMessage = async (messageId) => {
+  if (!currentRoomId) return;
+  try {
+    await deleteDoc(doc(db, "rooms", currentRoomId, "messages", messageId));
+    showToast('تم حذف الرسالة');
+  } catch (error) {
+    showToast('فشل حذف الرسالة', false);
+  }
+};
+
+
+
+// ✅ الكود الصحيح - إرسال مرة واحدة
+window.sendMessage = async () => {
+  const input = document.getElementById('messageInput');
+  if (!input || !currentRoomId) return;
+  const text = input.value.trim();
+  if (!text) return;
+  
+  const member = (currentRoom?.members || []).find(m => m.uid === currentUser.uid);
+  
+  // ✅ إرسال مرة واحدة فقط
+  await addDoc(collection(db, "rooms", currentRoomId, "messages"), {
+    uid: currentUser.uid,
+    name: currentUserData?.username || 'مستخدم',
+    avatar: currentUserData?.avatarUrl || '',
+    avatarType: currentUserData?.avatarType || 'emoji',
+    emoji: currentUserData?.emoji || '👤',
+    colors: currentUserData?.colors || {},
+    nameImage: currentUserData?.nameImage || null,
+    role: member?.role || 'member',
+    text: text,
+    timestamp: Date.now()
+  });
+
+  // مسح الحقل بعد الإرسال
+  input.value = '';
+  input.focus();
+
+  // تحديث عداد الرسائل مرة واحدة
+  updateDoc(doc(db, "rooms", currentRoomId), {
+    lastMessageTime: Date.now(),
+    messageCount: increment(1)
+  });
+};
+
+window.handleMessageKeyPress = (e) => { if (e.key === 'Enter') sendMessage(); };
+
+// ========== لوحة الإيموجي ==========
+window.toggleEmojiPanel = () => { document.getElementById('emojiPanel').classList.toggle('active'); };
+
+function renderEmojiPanel() {
+  const grid = document.getElementById('emojiGrid');
+  const emojis = currentRoom?.emojis || [];
+  let html = '';
+  emojis.forEach((emoji, index) => { 
+html += emoji.type === 'text' ? 
+  `<div class="emoji-item" onclick="sendEmoji(${index})">${emoji.value}</div>` : 
+  `<div class="emoji-item" onclick="sendImageEmoji('${emoji.value}','${emoji.width}','${emoji.height}')"><img src="${emoji.value}" style="width:100%;height:100%;object-fit:contain;"></div>`;
+  });
+  
+  if (emojis.length === 0) html = '<div style="grid-column:span 4;text-align:center;color:#64748b;padding:20px;">لا توجد إيموجيات</div>';
+  grid.innerHTML = html;
+}
+
+window.sendEmoji=async(index)=>{const emojis=currentRoom?.emojis||[];const emoji=emojis[index];if(!emoji)return;document.getElementById('emojiPanel').classList.remove('active');await addDoc(collection(db,"rooms",currentRoomId,"messages"),{uid:currentUser.uid,name:currentUserData?.username||'مستخدم',avatar:currentUserData?.avatarUrl||'',avatarType:currentUserData?.avatarType||'emoji',emoji:currentUserData?.emoji||'👤',colors:currentUserData?.colors||{},role:(currentRoom?.members||[]).find(m=>m.uid===currentUser.uid)?.role||'member',text:emoji.type==='text'?emoji.value:`<img src="${emoji.value}" style="width:${emoji.width}px;height:${emoji.height}px;object-fit:contain;"/>`,timestamp:Date.now()})}
+// ========== لوحة الأعضاء ==========
+window.toggleMembersPanel = () => { document.getElementById('membersPanel')?.classList.toggle('active'); };
+
+window.switchPanelTab = (tab) => { 
+  currentPanelTab = tab; 
+  document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active')); 
+  event.target.closest('.panel-tab').classList.add('active'); 
+  renderPanelList(); 
+};
+
+function renderPanelList() { 
+  if (currentPanelTab === 'members') renderMembersList(); 
+  else if (currentPanelTab === 'banned') renderBannedList(); 
+  else if (currentPanelTab === 'ipDetect') renderIPDetectList(); 
+}
+
+function renderMembersList() {
+  const list = document.getElementById('membersList');
+  const members = currentRoom?.members || [];
+  const isOwner = currentRoom?.ownerId === currentUser.uid;
+  const isModerator = (currentRoom?.moderators || []).includes(currentUser.uid);
+  const styles = currentRoom?.textStyles || {};
+  list.innerHTML = members.map(m => {
+    const canPromote = isOwner && m.role === 'member' && (currentRoom.moderators || []).length < 3;
+    const canDemote = isOwner && m.role === 'moderator';
+    const canBan = (isOwner || isModerator) && m.uid !== currentUser.uid && m.role !== 'owner' && (!isModerator || m.role === 'member');
+    let nameEffectClass = 'member-name-effect', nameColor = styles.memberColor || '#bae6fd', nameSize = styles.memberSize || 14;
+    if (m.role === 'owner') { nameEffectClass = 'owner-name-effect'; nameColor = styles.ownerColor || '#4ade80'; nameSize = styles.ownerSize || 16; }
+    else if (m.role === 'moderator') { nameEffectClass = 'moderator-name-effect'; nameColor = styles.modColor || '#f87171'; nameSize = styles.modSize || 15; }
+    const memberData = { uid: m.uid, username: m.name, avatarUrl: m.avatar, avatarType: m.avatarType || 'emoji', emoji: m.emoji || '👤', colors: m.colors || {}, nameImage: m.nameImage };
+    return `<div class="member-item"><div class="member-avatar" onclick="showMemberProfile('${m.uid}')">${renderAvatarWithFrame(memberData, 'md')}</div><div class="member-info" onclick="showMemberProfile('${m.uid}')"><div class="member-name ${nameEffectClass}" style="color:${nameColor};font-size:${nameSize}px;font-family:${styles.fontFamily};">${renderUserName(memberData, 'inline')}${m.role==='owner'?'<i class="fas fa-crown" style="color:#fbbf24;"></i>':''}</div><span class="member-role ${m.role}">${m.role==='owner'?'👑 مالك':(m.role==='moderator'?'🛡️ مشرف':'👤 عضو')}</span></div><div class="member-actions" onclick="event.stopPropagation()">${canPromote?`<i class="fas fa-crown" onclick="promoteToModerator('${m.uid}')" title="ترقية لمشرف"></i>`:''}${canDemote?`<i class="fas fa-level-down-alt" onclick="demoteFromModerator('${m.uid}')" title="إزالة من الإشراف" style="color:#fbbf24;"></i>`:''}${canBan?`<i class="fas fa-ban" onclick="banMember('${m.uid}')" title="حظر"></i>`:''}</div></div>`;
+  }).join('');
+}
+
+function renderBannedList() {
+  const list = document.getElementById('membersList');
+  const bannedCount = bannedUsersData.length;
+  document.getElementById('bannedCount').textContent = bannedCount;
+  if (bannedCount === 0) { list.innerHTML = `<div class="empty-state" style="padding:30px;"><i class="fas fa-ban"></i><p>لا يوجد محظورون</p></div>`; return; }
+  const isOwner = currentRoom?.ownerId === currentUser.uid;
+  const isModerator = (currentRoom?.moderators || []).includes(currentUser.uid);
+  list.innerHTML = bannedUsersData.map(user => {
+    const canUnban = isOwner || isModerator;
+    const bannedData = { uid: user.uid, username: user.username, avatarUrl: user.avatarUrl, avatarType: user.avatarType || 'emoji', emoji: user.emoji || '🚫', colors: user.colors || {}, nameImage: user.nameImage };
+    return `<div class="banned-item"><div class="banned-avatar" onclick="showMemberProfile('${user.uid}')">${renderAvatarWithFrame(bannedData, 'md')}</div><div class="banned-info" onclick="showMemberProfile('${user.uid}')"><div class="banned-name" style="color:${user.colors?.name||'#f8fafc'};">${renderUserName(bannedData, 'inline')}</div><span style="font-size:10px;color:#ef4444;">محظور</span></div>${canUnban?`<span class="unban-btn" onclick="event.stopPropagation();unbanMember('${user.uid}')"><i class="fas fa-undo"></i> إلغاء الحظر</span>`:''}</div>`;
+  }).join('');
+}
+
+function renderIPDetectList() {
+  const list = document.getElementById('membersList');
+  const members = currentRoom?.members || [];
+  const isOwner = currentRoom?.ownerId === currentUser.uid;
+  const isModerator = (currentRoom?.moderators || []).includes(currentUser.uid);
+  if (!isOwner && !isModerator) { list.innerHTML = `<div class="empty-state" style="padding:30px;"><i class="fas fa-lock"></i><p>المشرفون فقط يمكنهم كشف IP</p></div>`; return; }
+  if (members.length === 0) { list.innerHTML = `<div class="empty-state" style="padding:30px;"><i class="fas fa-user"></i><p>لا يوجد أعضاء</p></div>`; return; }
+  const styles = currentRoom?.textStyles || {};
+  list.innerHTML = `<div style="padding:10px;margin-bottom:10px;background:rgba(96,165,250,0.1);border-radius:10px;border-right:3px solid #60a5fa;"><i class="fas fa-info-circle"></i> اضغط على أيقونة العين لكشف الحسابات المرتبطة بنفس IP</div>${members.map(m => {
+    let nameEffectClass = 'member-name-effect', nameColor = styles.memberColor || '#bae6fd', nameSize = styles.memberSize || 14;
+    if (m.role === 'owner') { nameEffectClass = 'owner-name-effect'; nameColor = styles.ownerColor || '#4ade80'; nameSize = styles.ownerSize || 16; }
+    else if (m.role === 'moderator') { nameEffectClass = 'moderator-name-effect'; nameColor = styles.modColor || '#f87171'; nameSize = styles.modSize || 15; }
+    const memberData = { uid: m.uid, username: m.name, avatarUrl: m.avatar, avatarType: m.avatarType || 'emoji', emoji: m.emoji || '👤', colors: m.colors || {}, nameImage: m.nameImage };
+    return `<div class="member-item"><div class="member-avatar" onclick="showMemberProfile('${m.uid}')">${renderAvatarWithFrame(memberData, 'md')}</div><div class="member-info" onclick="showMemberProfile('${m.uid}')"><div class="member-name ${nameEffectClass}" style="color:${nameColor};font-size:${nameSize}px;font-family:${styles.fontFamily};">${renderUserName(memberData, 'inline')}${m.role==='owner'?'<i class="fas fa-crown" style="color:#fbbf24;"></i>':''}</div><span class="member-role ${m.role}">${m.role==='owner'?'مالك':(m.role==='moderator'?'مشرف':'عضو')}</span></div><div class="member-actions" onclick="event.stopPropagation()"><i class="fas fa-eye detect-accounts-btn" onclick="detectAccountsByIP('${m.uid}')" title="كشف الحسابات المرتبطة"></i></div></div>`;
+  }).join('')}`;
+}
+
+window.detectAccountsByIP = async (uid) => {
+  const member = currentRoom?.members?.find(m => m.uid === uid);
+  if (!member) { showToast('العضو غير موجود', false); return; }
+  let memberIP = member.ip, memberDevice = member.device;
+  if (!memberIP) { try { const userDoc = await getDoc(doc(db, "users", uid)); if (userDoc.exists()) { memberIP = userDoc.data().ip; memberDevice = userDoc.data().device; } } catch (e) {} }
+  if (!memberIP || memberIP === 'غير معروف') { showToast('لم يتم العثور على IP لهذا العضو', false); return; }
+  const usersSnap = await getDocs(collection(db, "users"));
+  const sameIPUsers = [], sameDeviceUsers = [];
+  usersSnap.forEach(doc => { const userData = doc.data(); if (userData.ip === memberIP) sameIPUsers.push({ uid: doc.id, ...userData }); if (memberDevice && userData.device === memberDevice) sameDeviceUsers.push({ uid: doc.id, ...userData }); });
+  const content = document.getElementById('ipInfoContent');
+  content.innerHTML = `<div class="ip-header"><div class="member-avatar" style="border-color:${member.colors?.frame||'#8b5cf6'};width:50px;height:50px;font-size:25px;" onclick="showMemberProfile('${uid}');closeIpInfoModal();">${member.avatarType==='image'&&member.avatar?`<img src="${member.avatar}">`:(member.emoji||'👤')}</div><div><div style="font-weight:800;font-size:18px;cursor:pointer;" onclick="showMemberProfile('${uid}');closeIpInfoModal();">${member.name||'مستخدم'}</div><div style="color:#94a3b8;font-size:12px;">IP: ${memberIP}</div><div style="color:#94a3b8;font-size:10px;">الجهاز: ${(memberDevice||'غير معروف').substring(0,30)}...</div></div></div><div class="permissions-title"><i class="fas fa-network-wired"></i> حسابات بنفس IP (${sameIPUsers.length})</div><div class="ip-accounts-list" style="max-height:200px;">${sameIPUsers.map(acc => `<div class="ip-account-item" onclick="showMemberProfile('${acc.uid}');closeIpInfoModal();"><div class="member-avatar" style="border-color:${acc.colors?.frame||'#8b5cf6'};width:35px;height:35px;font-size:18px;">${acc.avatarType==='image'&&acc.avatarUrl?`<img src="${acc.avatarUrl}">`:(acc.emoji||'👤')}</div><div style="flex:1;"><div style="font-weight:600;">${acc.username||'مستخدم'}</div><div style="font-size:10px;color:#94a3b8;">ID: ${acc.uid?.substring(0,8)}...</div></div>${acc.uid===uid?'<span style="background:#10b981;color:white;padding:2px 8px;border-radius:20px;font-size:10px;">الحالي</span>':''}</div>`).join('')}</div><div class="permissions-title" style="margin-top:15px;"><i class="fas fa-mobile-alt"></i> حسابات بنفس الجهاز (${sameDeviceUsers.length})</div><div class="ip-accounts-list" style="max-height:150px;">${sameDeviceUsers.map(acc => `<div class="ip-account-item" onclick="showMemberProfile('${acc.uid}');closeIpInfoModal();"><div class="member-avatar" style="border-color:${acc.colors?.frame||'#8b5cf6'};width:35px;height:35px;font-size:18px;">${acc.avatarType==='image'&&acc.avatarUrl?`<img src="${acc.avatarUrl}">`:(acc.emoji||'👤')}</div><div style="flex:1;"><div style="font-weight:600;">${acc.username||'مستخدم'}</div><div style="font-size:10px;color:#94a3b8;">ID: ${acc.uid?.substring(0,8)}...</div></div>${acc.uid===uid?'<span style="background:#10b981;color:white;padding:2px 8px;border-radius:20px;font-size:10px;">الحالي</span>':''}</div>`).join('')}</div><button class="btn-submit" style="margin-top:20px;" onclick="closeIpInfoModal()">إغلاق</button>`;
+  document.getElementById('ipInfoModal')?.classList.add('active');
+};
+
+window.closeIpInfoModal = () => document.getElementById('ipInfoModal')?.classList.remove('active');
+
+window.promoteToModerator = async (uid) => {
+  if (!currentRoom || currentRoom.ownerId !== currentUser.uid) return;
+  if ((currentRoom.moderators || []).length >= 3) { showToast('لا يمكن تعيين أكثر من 3 مشرفين', false); return; }
+  const updatedMembers = currentRoom.members.map(m => m.uid === uid ? { ...m, role: 'moderator' } : m);
+  await updateDoc(doc(db, "rooms", currentRoomId), { members: updatedMembers, moderators: arrayUnion(uid) });
+  showToast('تمت الترقية إلى مشرف');
+};
+
+window.demoteFromModerator = async (uid) => {
+  if (!currentRoom || currentRoom.ownerId !== currentUser.uid) return;
+  const updatedMembers = currentRoom.members.map(m => m.uid === uid ? { ...m, role: 'member' } : m);
+  await updateDoc(doc(db, "rooms", currentRoomId), { members: updatedMembers, moderators: arrayRemove(uid) });
+  showToast('تمت إزالة المشرف');
+};
+
+window.banMember = async (uid) => {
+  if (!currentRoom) return;
+  const isOwner = currentRoom.ownerId === currentUser.uid;
+  const isModerator = (currentRoom.moderators || []).includes(currentUser.uid);
+  if (!isOwner && !isModerator) return;
+  const targetMember = currentRoom.members.find(m => m.uid === uid);
+  if (targetMember?.role === 'owner') { showToast('لا يمكن حظر المالك', false); return; }
+  if (isModerator && targetMember?.role === 'moderator') { showToast('لا يمكن للمشرف حظر مشرف آخر', false); return; }
+  const occupants = currentRoom.iconOccupants || {};
+  let newOccupants = { ...occupants }, iconUpdated = false;
+  for (const [type, occupant] of Object.entries(occupants)) { if (occupant?.uid === uid) { delete newOccupants[type]; iconUpdated = true; } }
+  const updateData = { bannedUsers: arrayUnion(uid), members: currentRoom.members.filter(m => m.uid !== uid) };
+  if (iconUpdated) updateData.iconOccupants = newOccupants;
+  await updateDoc(doc(db, "rooms", currentRoomId), updateData);
+  showToast('تم حظر العضو');
+};
+
+window.unbanMember = async (uid) => {
+  if (!currentRoom) return;
+  const isOwner = currentRoom.ownerId === currentUser.uid;
+  const isModerator = (currentRoom.moderators || []).includes(currentUser.uid);
+  if (!isOwner && !isModerator) return;
+  await updateDoc(doc(db, "rooms", currentRoomId), { bannedUsers: arrayRemove(uid) });
+  showToast('تم إلغاء الحظر');
+};
+
+// ========== الملف الشخصي المصغر ==========
+window.showMemberProfile = async (uid) => {
+  try {
+    const userDoc = await getDoc(doc(db, "users", uid));
+    if (!userDoc.exists()) { showToast('المستخدم غير موجود', false); return; }
+    const user = userDoc.data();
+    const targetUserId = user.userId || uid.slice(0, 6);
+    const isOwnProfile = uid === currentUser.uid;
+    const postsQuery = query(collection(db, "posts"), where("userId", "==", targetUserId));
+    const postsSnap = await getDocs(postsQuery);
+    const userPosts = [];
+    postsSnap.forEach(d => userPosts.push({ id: d.id, ...d.data() }));
+    userPosts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    const followersDoc = await getDoc(doc(db, "social", "followers"));
+    let followersCount = 0;
+    if (followersDoc.exists()) { const followersData = followersDoc.data(); Object.values(followersData).forEach(list => { if (list && list.includes(targetUserId)) followersCount++; }); }
+    const idClass = getIdClass(targetUserId);
+    const content = document.getElementById('profilePopupContent');
+    const profileData = { uid: user.uid, username: user.username, avatarUrl: user.avatarUrl, avatarType: user.avatarType || 'emoji', emoji: user.emoji || '👤', colors: user.colors || {}, nameImage: user.nameImage };
+    content.innerHTML = `<div style="display:flex;align-items:center;gap:15px;margin-bottom:20px;"><div style="width:80px;height:80px;border-radius:50%;overflow:visible;background:transparent;">${renderAvatarWithFrame(profileData, 'lg')}</div><div style="flex:1;"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><h2 style="color:#fff;margin:0;font-size:20px;display:flex;align-items:center;gap:5px;">${renderUserName(profileData, 'inline')}${user.verified?'<i class="fas fa-check-circle" style="color:#3b82f6;"></i>':''}</h2><span class="user-id-badge ${idClass}" style="background:${user.colors?.frame||'#fbbf24'};font-size:14px;padding:4px 12px;border-radius:20px;">#${targetUserId}</span></div>${user.secondaryId?`<p style="font-size:12px;color:#aaa;margin:5px 0 0;">@${user.secondaryId}</p>`:''}</div></div><div style="display:flex;gap:30px;margin:15px 0;justify-content:space-around;border-top:1px solid #333;border-bottom:1px solid #333;padding:12px 0;"><div style="text-align:center;"><i class="fas fa-image" style="font-size:22px;color:#fff;"></i><div style="font-weight:bold;margin-top:5px;">${userPosts.length}</div><div style="font-size:12px;color:#aaa;">منشورات</div></div><div style="text-align:center;"><i class="fas fa-users" style="font-size:22px;color:#fff;"></i><div style="font-weight:bold;margin-top:5px;">${followersCount}</div><div style="font-size:12px;color:#aaa;">متابعين</div></div></div><p style="margin:10px 0;color:#ddd;font-style:italic;">${user.bio||'لا يوجد نبذة'}</p>${!isOwnProfile?`<div style="margin-top:20px;display:flex;gap:10px;"><button onclick="window.startChatWithUserFromRoom('${targetUserId}')" style="flex:1;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:white;border:none;padding:14px;border-radius:30px;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;"><i class="fab fa-facebook-messenger"></i> مراسلة</button></div>`:''}<h4 style="margin:20px 0 10px;color:#ccc;font-size:14px;display:flex;align-items:center;gap:5px;"><i class="fas fa-newspaper"></i> المنشورات</h4><div style="max-height:300px;overflow-y:auto;">${userPosts.map(post => { let mediaHtml = ''; if (post.mediaUrl) { if (post.mediaType === 'image') mediaHtml = `<div style="margin:10px 0;"><img src="${post.mediaUrl}" style="max-width:100%;max-height:200px;border-radius:15px;" onerror="this.style.display='none'"></div>`; else if (post.mediaType === 'youtube') mediaHtml = `<div style="margin:10px 0;"><iframe width="100%" height="200" src="${post.mediaUrl}" frameborder="0" allowfullscreen style="border-radius:15px;"></iframe></div>`; } return `<div style="background:#111;border-radius:20px;padding:15px;margin-bottom:12px;border:1px solid #333;"><div style="color:${post.colors?.postText||'#ddd'};margin-bottom:10px;">${post.content||''}</div>${mediaHtml}<div style="display:flex;gap:20px;margin-top:10px;color:#aaa;font-size:12px;"><span><i class="fas fa-heart"></i> ${post.likes||0}</span><span><i class="fas fa-comment"></i> ${(post.comments||[]).length}</span><span style="margin-right:auto;">${post.timestamp?new Date(post.timestamp).toLocaleDateString('ar-SA'):''}</span></div></div>`; }).join('')}${userPosts.length===0?'<p style="color:#64748b;text-align:center;padding:20px;">لا توجد منشورات</p>':''}</div>`;
+    document.getElementById('profilePopupOverlay')?.classList.add('active');
+    document.getElementById('profilePopup')?.classList.add('active');
+  } catch (e) {}
+};
+
+window.closeProfilePopup = () => { 
+  document.getElementById('profilePopupOverlay')?.classList.remove('active'); 
+  document.getElementById('profilePopup')?.classList.remove('active'); 
+};
+
+function updateMembersCount() { 
+  const count = (currentRoom?.members || []).length; 
+  document.getElementById('currentRoomSubtitle').innerHTML = `<i class="fas fa-user"></i> ${count}`; 
+}
+
+// ========== مغادرة الغرفة ==========
+window.leaveRoom = async () => {
+  if (!currentRoomId) return;
+  const occupants = currentRoom?.iconOccupants || {};
+  for (const [type, occupant] of Object.entries(occupants)) {
+    if (occupant?.uid === currentUser.uid) {
+      const earned = Math.floor((Date.now() - occupant.joinedAt) / 3600000);
+      if (earned > 0) { await updateDoc(doc(db, "resources", currentUser.uid), { gold: increment(earned) }); resources.gold += earned; }
+      const newOccupants = { ...occupants }; delete newOccupants[type];
+      await updateDoc(doc(db, "rooms", currentRoomId), { iconOccupants: newOccupants });
+    }
+  }
+  await sendLeaveMessage(currentRoomId, currentUserData);
+  const updatedMembers = (currentRoom?.members || []).filter(m => m.uid !== currentUser.uid);
+  await updateDoc(doc(db, "rooms", currentRoomId), { members: updatedMembers });
+  document.querySelector('.rooms-header').style.display = 'flex';
+  document.querySelector('.search-section').style.display = 'flex';
+  document.querySelector('.rooms-container').style.display = 'block';
+  document.getElementById('chatRoomView')?.classList.remove('active');
+  document.getElementById('membersPanel')?.classList.remove('active');
+  document.getElementById('emojiPanel')?.classList.remove('active');
+  if (unsubscribeMessages) unsubscribeMessages();
+  if (unsubscribeRoom) unsubscribeRoom();
+  currentRoom = null;
+  currentRoomId = null;
+};
+
+window.startChatWithUserFromRoom = async (targetUserId) => {
+  if (!targetUserId) { showToast('معرف المستخدم غير صالح', false); return; }
+  if (!currentUser) { showToast('يجب تسجيل الدخول', false); return; }
+  try {
+    let otherUid = null;
+    const userByIdDoc = await getDoc(doc(db, "users_by_id", targetUserId));
+    if (userByIdDoc.exists()) otherUid = userByIdDoc.data().uid;
+    else { const usersSnap = await getDocs(query(collection(db, "users"), where("userId", "==", targetUserId))); if (!usersSnap.empty) otherUid = usersSnap.docs[0].id; }
+    if (!otherUid) { showToast('المستخدم غير موجود', false); return; }
+    if (otherUid === currentUser.uid) { showToast('لا يمكنك مراسلة نفسك', false); return; }
+    closeProfilePopup();
+    localStorage.setItem('openChatWith', targetUserId);
+    window.open('https://amanhsn55555-eng.github.io/Msgtdy/', '_blank');
+  } catch (error) { showToast('❌ فشل فتح المحادثة', false); }
+};
+
+// ========== تحديث الأيقونات كل ثانية ==========
+setInterval(() => { if (currentRoom?.type === 'advanced') renderSpecialIcons(); }, 1000);
+
+// ========== إعدادات الغرفة ==========
+window.openRoomSettingsModal = () => {
+  const isOwner = currentRoom?.ownerId === currentUser.uid;
+  const isModerator = (currentRoom?.moderators || []).includes(currentUser.uid);
+  if (!isOwner && !isModerator) { showToast('ليس لديك صلاحية للوصول إلى الإعدادات', false); return; }
+  document.getElementById('backgroundUrl').value = currentRoom?.background || '';
+  document.getElementById('roomImageUrl').value = currentRoom?.roomImage || currentRoom?.image || '';
+  document.getElementById('editRoomName').value = currentRoom?.name || '';
+  document.getElementById('editRoomDesc').value = currentRoom?.description || '';
+  document.getElementById('editRoomCapacity').value = currentRoom?.capacity || 50;
+  document.getElementById('editWelcomeMessage').value = currentRoom?.welcomeMessage || '';
+  const isOwnerOnly = !isOwner;
+  document.getElementById('backgroundUrl').disabled = isOwnerOnly;
+  document.getElementById('roomImageUrl').disabled = isOwnerOnly;
+  document.getElementById('editRoomName').disabled = isOwnerOnly;
+  document.getElementById('editRoomDesc').disabled = isOwnerOnly;
+  document.getElementById('editRoomCapacity').disabled = isOwnerOnly;
+  document.getElementById('editWelcomeMessage').disabled = isOwnerOnly;
+  const deleteBtn = document.getElementById('deleteRoomBtn');
+  if (deleteBtn) deleteBtn.style.display = isOwner ? 'block' : 'none';
+  const announcementTab = document.querySelector('[onclick*="announcement"]');
+  if (announcementTab) announcementTab.style.display = (currentUserData?.email === 'ad5@5.com') ? 'block' : 'none';
+  selectedFrame = currentRoom?.frame || 1;
+  document.getElementById('customFrameUrl').value = currentRoom?.customFrame || '';
+  renderFramesGrid();
+  loadSettingsValues();
+  document.getElementById('roomSettingsModal')?.classList.add('active');
+  switchSettingsTab('general');
+};
+
+window.closeRoomSettingsModal = () => document.getElementById('roomSettingsModal')?.classList.remove('active');
+
+function renderFramesGrid() {
+  const grid = document.getElementById('framesGrid');
+  grid.innerHTML = frameNames.map((name, index) => {
+    const frameNum = index + 1;
+    return `
+      <div class="frame-preview frame${frameNum} ${selectedFrame === frameNum ? 'selected' : ''}" onclick="selectFrame(${frameNum})">
+        <span style="background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 20px; font-size: 12px;">${name}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+window.selectFrame = (frameNum) => {
+  selectedFrame = frameNum;
+  renderFramesGrid();
+};
+
+window.saveRoomFrame = async () => {
+  if (!currentRoom || currentRoom.ownerId !== currentUser.uid) { showToast('فقط المالك يمكنه تغيير الإطار', false); return; }
+  const customFrame = document.getElementById('customFrameUrl').value.trim();
+  await updateDoc(doc(db, "rooms", currentRoomId), { frame: selectedFrame, customFrame: customFrame || null });
+  closeRoomSettingsModal();
+  showToast('تم حفظ الإطار');
+};
+
+window.saveGeneralSettings = async () => {
+  if (!currentRoom || currentRoom.ownerId !== currentUser.uid) { showToast('فقط المالك يمكنه تعديل الإعدادات', false); return; }
+  const updates = {
+    background: document.getElementById('backgroundUrl').value.trim() || null,
+    roomImage: document.getElementById('roomImageUrl').value.trim() || currentRoom.image,
+    name: document.getElementById('editRoomName').value.trim(),
+    description: document.getElementById('editRoomDesc').value.trim(),
+    capacity: parseInt(document.getElementById('editRoomCapacity').value),
+    welcomeMessage: document.getElementById('editWelcomeMessage').value.trim()
+  };
+  await updateDoc(doc(db, "rooms", currentRoomId), updates);
+  closeRoomSettingsModal();
+  showToast('تم حفظ التغييرات');
+};
+
+function loadSettingsValues() {
+  const styles = currentRoom?.textStyles || {};
+  document.getElementById('ownerNameColor').value = styles.ownerColor || '#4ade80';
+  document.getElementById('ownerNameSize').value = styles.ownerSize || 16;
+  document.getElementById('modNameColor').value = styles.modColor || '#f87171';
+  document.getElementById('modNameSize').value = styles.modSize || 15;
+  document.getElementById('memberNameColor').value = styles.memberColor || '#bae6fd';
+  document.getElementById('memberNameSize').value = styles.memberSize || 14;
+  document.getElementById('globalFontFamily').value = styles.fontFamily || "'Segoe UI', 'Tajawal'";
+  renderWordsLists();
+  renderShortcutsList();
+  renderGiftsList();
+  renderMonitorMessages();
+  renderEmojisList();
+}
+
+window.switchSettingsTab = (tab) => {
+  currentSettingsTab = tab;
+  document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  const tabs = ['general', 'styles', 'words', 'shortcuts', 'gifts', 'frame', 'emoji', 'announcement'];
+  tabs.forEach(t => {
+    const el = document.getElementById('settingsTab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (el) el.style.display = t === tab ? 'block' : 'none';
+  });
+  if (tab === 'emoji') {
+    document.getElementById('emojiType').addEventListener('change', (e) => {
+      document.getElementById('emojiTextGroup').style.display = e.target.value === 'text' ? 'block' : 'none';
+      document.getElementById('emojiImageGroup').style.display = e.target.value === 'image' ? 'block' : 'none';
+    });
+  }
+};
+
+window.saveTextStyles = async () => {
+  if (!currentRoom || (currentUser.uid !== currentRoom.ownerId && !(currentRoom.moderators || []).includes(currentUser.uid))) {
+    showToast('ليس لديك صلاحية لتعديل التنسيقات', false); return;
+  }
+  const styles = {
+    ownerColor: document.getElementById('ownerNameColor').value,
+    ownerSize: parseInt(document.getElementById('ownerNameSize').value),
+    modColor: document.getElementById('modNameColor').value,
+    modSize: parseInt(document.getElementById('modNameSize').value),
+    memberColor: document.getElementById('memberNameColor').value,
+    memberSize: parseInt(document.getElementById('memberNameSize').value),
+    fontFamily: document.getElementById('globalFontFamily').value
+  };
+  await updateDoc(doc(db, "rooms", currentRoomId), { textStyles: styles });
+  showToast('تم حفظ التنسيقات');
+};
+
+window.addBannedWord = async () => {
+  const word = document.getElementById('newBannedWord').value.trim();
+  if (!word) return;
+  await updateDoc(doc(db, "rooms", currentRoomId), { bannedWords: arrayUnion(word) });
+  document.getElementById('newBannedWord').value = '';
+  showToast('تمت إضافة الكلمة المحظورة');
+};
+
+window.addMonitoredWord = async () => {
+  const word = document.getElementById('newMonitoredWord').value.trim();
+  if (!word) return;
+  await updateDoc(doc(db, "rooms", currentRoomId), { monitoredWords: arrayUnion(word) });
+  document.getElementById('newMonitoredWord').value = '';
+  showToast('تمت إضافة كلمة المراقبة');
+};
+
+function renderWordsLists() {
+  const bannedWords = currentRoom?.bannedWords || [];
+  const monitoredWords = currentRoom?.monitoredWords || [];
+  const bannedContainer = document.getElementById('bannedWordsList');
+  bannedContainer.innerHTML = bannedWords.map(word => `
+    <div style="display: flex; justify-content: space-between; background: rgba(239, 68, 68, 0.1); padding: 8px 12px; border-radius: 20px; margin: 5px 0; border-right: 3px solid #ef4444;">
+      <span style="color: #fca5a5;">🚫 ${word}</span>
+      <i class="fas fa-times" style="cursor: pointer; color: #ef4444;" onclick="removeWord('banned', '${word}')"></i>
+    </div>
+  `).join('');
+  const monitoredContainer = document.getElementById('monitoredWordsList');
+  monitoredContainer.innerHTML = monitoredWords.map(word => `
+    <div style="display: flex; justify-content: space-between; background: rgba(251, 191, 36, 0.1); padding: 8px 12px; border-radius: 20px; margin: 5px 0; border-right: 3px solid #fbbf24;">
+      <span style="color: #fde68a;">👁️ ${word}</span>
+      <i class="fas fa-times" style="cursor: pointer; color: #fbbf24;" onclick="removeWord('monitored', '${word}')"></i>
+    </div>
+  `).join('');
+}
+
+async function removeWord(type,word){const field=type==='banned'?'bannedWords':'monitoredWords';await updateDoc(doc(db,"rooms",currentRoomId),{[field]:arrayRemove(word)});if(type==='monitored'){const logs=currentRoom.monitorLogs||[];const updatedLogs=logs.filter(log=>!(log.detectedWords||[]).includes(word));await updateDoc(doc(db,"rooms",currentRoomId),{monitorLogs:updatedLogs});}showToast('تم حذف الكلمة وسجلاتها')}
+
+window.toggleMonitorMessages = () => {
+  showMonitorMessages = !showMonitorMessages;
+  document.getElementById('monitorMessagesContainer').style.display = showMonitorMessages ? 'block' : 'none';
+};
+
+function renderMonitorMessages() {
+  const logs = currentRoom?.monitorLogs || [];
+  const container = document.getElementById('monitorMessagesContainer');
+  if (logs.length === 0) {
+    container.innerHTML = '<p style="color: #64748b; text-align: center; padding: 10px;">لا توجد رسائل مراقبة</p>';
+    return;
+  }
+  const isStaff = currentUser.uid === currentRoom?.ownerId || (currentRoom?.moderators || []).includes(currentUser.uid);
+  if (!isStaff) {
+    container.innerHTML = '<p style="color: #64748b; text-align: center; padding: 10px;">المشرفون فقط يمكنهم رؤية رسائل المراقبة</p>';
+    return;
+  }
+  container.innerHTML = logs.slice(-20).reverse().map(log => `
+    <div class="monitor-message-item">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+        <div style="width:35px;height:35px;border-radius:50%;overflow:hidden;border:2px solid #fbbf24;margin-left:8px;">
+    ${log.userAvatarType==='image'&&log.userAvatar?`<img src="${log.userAvatar}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">`:''}
+    <span style="display:${log.userAvatarType==='image'&&log.userAvatar?'none':'flex'};width:100%;height:100%;align-items:center;justify-content:center;background:#1a1a2e;font-size:18px;">${log.userEmoji||'👤'}</span>
+</div>
+        <span style="font-weight: 600;">${log.userName}</span>
+        <span style="font-size: 10px; color: #94a3b8;">${new Date(log.timestamp).toLocaleTimeString('ar-SA')}</span>
+        <i class="fas fa-trash" style="margin-right: auto; cursor: pointer; color: #ef4444;" onclick="deleteMonitorLog(${log.timestamp})"></i>
+      </div>
+      <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 10px; margin-bottom: 5px;">${log.message}</div>
+      <div style="font-size: 11px; color: #fbbf24;">الكلمات المكتشفة: ${log.detectedWords.join('، ')}</div>
+    </div>
+  `).join('');
+}
+
+window.deleteMonitorLog = async (timestamp) => {
+  const updatedLogs = (currentRoom.monitorLogs || []).filter(log => log.timestamp !== timestamp);
+  await updateDoc(doc(db, "rooms", currentRoomId), { monitorLogs: updatedLogs });
+  showToast('تم حذف السجل');
+};
+
+window.selectShortcutShape = (shape) => {
+  selectedShortcutShape = shape;
+  document.querySelectorAll('.shape-option').forEach(el => el.classList.remove('selected'));
+  event.target.closest('.shape-option').classList.add('selected');
+  document.getElementById('shortcutShape').value = shape;
+};
+
+window.addShortcut = async () => {
+  const key = document.getElementById('newShortcutKey').value.trim();
+  const value = document.getElementById('newShortcutValue').value.trim();
+  const imageUrl = document.getElementById('shortcutImageUrl').value.trim();
+  const shape = document.getElementById('shortcutShape').value;
+  if (!key) { showToast('الرجاء إدخال الاختصار', false); return; }
+  if (!value && !imageUrl) { showToast('الرجاء إدخال النص أو رابط الصورة', false); return; }
+  const shortcuts = { ...(currentRoom.shortcuts || {}) };
+  if (imageUrl) shortcuts[key] = { type: 'image', url: imageUrl, shape: shape };
+  else shortcuts[key] = value;
+  await updateDoc(doc(db, "rooms", currentRoomId), { shortcuts });
+  document.getElementById('newShortcutKey').value = '';
+  document.getElementById('newShortcutValue').value = '';
+  document.getElementById('shortcutImageUrl').value = '';
+  showToast('تم إضافة الاختصار');
+};
+
+function renderShortcutsList() {
+  const shortcuts = currentRoom?.shortcuts || {};
+  const container = document.getElementById('shortcutsList');
+  if (Object.keys(shortcuts).length === 0) {
+    container.innerHTML = '<p style="color: #64748b; text-align: center; padding: 10px;">لا توجد اختصارات</p>';
+    return;
+  }
+  container.innerHTML = Object.entries(shortcuts).map(([key, value]) => {
+    const isImage = typeof value === 'object' && value.type === 'image';
+    const displayValue = isImage ? 
+      `<img src="${value.url}" style="width: 30px; height: 30px; object-fit: cover; ${value.shape === 'circle' ? 'border-radius: 50%;' : (value.shape === 'rectangle' ? 'border-radius: 5px; width: 45px;' : 'border-radius: 5px;')}">` : value;
+    return `
+      <div style="display: flex; justify-content: space-between; background: rgba(139, 92, 246, 0.1); padding: 8px 12px; border-radius: 20px; margin: 5px 0; border-right: 3px solid #8b5cf6;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="color: #c4b5fd;">${key}</span>
+          <span style="color: #94a3b8;">→</span>
+          <span style="color: #e2e8f0; display: flex; align-items: center;">${displayValue}</span>
+        </div>
+        <i class="fas fa-trash" style="cursor: pointer; color: #ef4444;" onclick="deleteShortcut('${key}')"></i>
+      </div>
+    `;
+  }).join('');
+}
+
+window.deleteShortcut = async (key) => {
+  const shortcuts = { ...currentRoom.shortcuts };
+  delete shortcuts[key];
+  await updateDoc(doc(db, "rooms", currentRoomId), { shortcuts });
+  showToast('تم حذف الاختصار');
+};
+
+window.addGift = async () => {
+  const name = document.getElementById('giftName').value.trim();
+  const image = document.getElementById('giftImageUrl').value.trim();
+  const price = parseInt(document.getElementById('giftPrice').value);
+  if (!name || !image || !price) { showToast('الرجاء إدخال جميع بيانات الهدية', false); return; }
+  const gift = { id: Date.now().toString(), name, image, price, createdAt: Date.now() };
+  await updateDoc(doc(db, "rooms", currentRoomId), { gifts: arrayUnion(gift) });
+  document.getElementById('giftName').value = '';
+  document.getElementById('giftImageUrl').value = '';
+  document.getElementById('giftPrice').value = '10';
+  showToast('تم إضافة الهدية');
+};
+
+function renderGiftsList(){const gifts=currentRoom?.gifts||[];const container=document.getElementById('giftsList');if(!gifts.length){container.innerHTML='<p style="color:#64748b;text-align:center;padding:10px;">لا توجد هدايا</p>';return}const isOwner=currentRoom?.ownerId===currentUser?.uid;const isModerator=(currentRoom?.moderators||[]).includes(currentUser?.uid);container.innerHTML='<div class="gifts-grid">'+gifts.map(g=>`<div class="gift-item" style="position:relative;"><img src="${g.image}" onerror="this.src=\'https://via.placeholder.com/100?text=🎁\'"><div class="gift-price">${g.price} <i class="fas fa-coins"></i></div><div style="font-size:10px;margin-top:5px;">${g.name}</div>${(isOwner||isModerator||g.createdBy===currentUser?.uid)?'<i class="fas fa-trash" style="position:absolute;top:2px;right:2px;color:#ef4444;cursor:pointer;background:rgba(0,0,0,0.5);padding:3px;border-radius:50%;" onclick="deleteGift(\''+g.id+'\')"></i>':''}</div>`).join('')+'</div>'}
+
+window.deleteGift = async (giftId) => {
+  const updatedGifts = (currentRoom.gifts || []).filter(g => g.id !== giftId);
+  await updateDoc(doc(db, "rooms", currentRoomId), { gifts: updatedGifts });
+  showToast('تم حذف الهدية');
+};
+
+window.addEmoji = async () => {
+  const type = document.getElementById('emojiType').value;
+  const value = type === 'text' ? document.getElementById('emojiText').value.trim() : document.getElementById('emojiImageUrl').value.trim();
+  const width = parseInt(document.getElementById('emojiWidth').value);
+  const height = parseInt(document.getElementById('emojiHeight').value);
+  const animation = document.getElementById('emojiAnimation').value;
+  if (!value) { showToast('الرجاء إدخال الإيموجي', false); return; }
+  const emoji = { type, value, width, height, animation };
+  await updateDoc(doc(db, "rooms", currentRoomId), { emojis: arrayUnion(emoji) });
+  document.getElementById('emojiText').value = '';
+  document.getElementById('emojiImageUrl').value = '';
+  showToast('تم إضافة الإيموجي');
+};
+
+function renderEmojisList() {
+  const emojis = currentRoom?.emojis || [];
+  const container = document.getElementById('emojisList');
+  if (emojis.length === 0) {
+    container.innerHTML = '<p style="color: #64748b; text-align: center; padding: 10px;">لا توجد إيموجيات</p>';
+    return;
+  }
+  const isOwner = currentRoom?.ownerId === currentUser.uid;
+  const isModerator = (currentRoom?.moderators || []).includes(currentUser.uid);
+  const canDelete = isOwner || isModerator;
+  container.innerHTML = `
+    <div class="gifts-grid">
+      ${emojis.map((emoji, index) => `
+        <div class="gift-item" style="position: relative;">
+          ${emoji.type === 'text' ? `<span style="font-size: 30px;">${emoji.value}</span>` : `<img src="${emoji.value}" style="width: 100%; aspect-ratio: 1; object-fit: contain;">`}
+          <div style="font-size: 9px; margin-top: 5px;">${emoji.width}x${emoji.height}</div>
+          ${canDelete ? `<i class="fas fa-trash" style="position: absolute; top: 2px; right: 2px; color: #ef4444; cursor: pointer; background: rgba(0,0,0,0.5); padding: 3px; border-radius: 50%;" onclick="deleteEmoji(${index})"></i>` : ''}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+window.deleteEmoji = async (index) => {
+  const emojis = currentRoom.emojis || [];
+  emojis.splice(index, 1);
+  await updateDoc(doc(db, "rooms", currentRoomId), { emojis });
+  showToast('تم حذف الإيموجي');
+};
+
+// ========== الإعلانات ==========
+window.publishAnnouncement = async () => {
+  if (currentUserData?.email !== 'ad5@5.com') { showToast('غير مصرح لك بنشر إعلانات', false); return; }
+  const title = document.getElementById('announcementTitle').value.trim();
+  const description = document.getElementById('announcementDesc').value.trim();
+  const image = document.getElementById('announcementImage').value.trim();
+  const video = document.getElementById('announcementVideo').value.trim();
+  if (!title) { showToast('الرجاء إدخال عنوان الإعلان', false); return; }
+  const announcement = {
+    id: Date.now().toString(), title, description, image: image || null, video: video || null,
+    active: true, createdAt: Date.now(), createdBy: currentUser.uid,
+    createdByData: {
+      username: currentUserData?.username || 'المعلن',
+      avatarUrl: currentUserData?.avatarUrl || null,
+      avatarType: currentUserData?.avatarType || 'emoji',
+      emoji: currentUserData?.emoji || '👤'
+    }
+  };
+  await setDoc(doc(db, "settings", "announcement"), announcement);
+  document.getElementById('announcementTitle').value = '';
+  document.getElementById('announcementDesc').value = '';
+  document.getElementById('announcementImage').value = '';
+  document.getElementById('announcementVideo').value = '';
+  closeRoomSettingsModal();
+  showToast('تم نشر الإعلان لجميع الغرف');
+};
+
+async function loadGlobalAnnouncement() {
+  try {
+    const annDoc = await getDoc(doc(db, "settings", "announcement"));
+    if (annDoc.exists()) {
+      globalAnnouncement = annDoc.data();
+      const annId = globalAnnouncement.id || globalAnnouncement.createdAt;
+      if (globalAnnouncement.active && !dismissedAnnouncements.includes(annId)) {
+        showAnnouncementPopup();
+      }
+    }
+  } catch (e) {}
+}
+
+function showAnnouncementPopup() {
+  if (!globalAnnouncement) return;
+  const annId = globalAnnouncement.id || globalAnnouncement.createdAt;
+  if (dismissedAnnouncements.includes(annId)) return;
+  document.getElementById('announcementPopupTitle').textContent = globalAnnouncement.title || '';
+  document.getElementById('announcementPopupDesc').textContent = globalAnnouncement.description || '';
+  const img = document.getElementById('announcementPopupImage');
+  if (globalAnnouncement.image) {
+    img.src = globalAnnouncement.image;
+    img.style.display = 'block';
+  } else {
+    img.style.display = 'none';
+  }
+  const videoContainer = document.getElementById('announcementPopupVideo');
+  if (globalAnnouncement.video) {
+    const videoId = extractYoutubeId(globalAnnouncement.video);
+    if (videoId) {
+      videoContainer.innerHTML = `<iframe width="100%" height="200" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen style="border-radius: 15px;"></iframe>`;
+      videoContainer.style.display = 'block';
+    } else {
+      videoContainer.style.display = 'none';
+    }
+  } else {
+    videoContainer.style.display = 'none';
+  }
+  const creatorDiv = document.getElementById('announcementPopupCreator');
+  const creatorAvatar = document.getElementById('announcementCreatorAvatar');
+  const creatorEmoji = document.getElementById('announcementCreatorEmoji');
+  const creatorName = document.getElementById('announcementCreatorName');
+  if (globalAnnouncement.createdByData) {
+    creatorDiv.style.display = 'flex';
+    creatorName.textContent = globalAnnouncement.createdByData.username || 'المعلن';
+    if (globalAnnouncement.createdByData.avatarType === 'image' && globalAnnouncement.createdByData.avatarUrl) {
+      creatorAvatar.src = globalAnnouncement.createdByData.avatarUrl;
+      creatorAvatar.style.display = 'block';
+      creatorEmoji.style.display = 'none';
+    } else {
+      creatorAvatar.style.display = 'none';
+      creatorEmoji.textContent = globalAnnouncement.createdByData.emoji || '👤';
+      creatorEmoji.style.display = 'inline';
+    }
+  } else {
+    creatorDiv.style.display = 'none';
+  }
+  document.getElementById('announcementOverlay').classList.add('active');
+  document.getElementById('announcementPopup').classList.add('active');
+}
+
+window.closeAnnouncement = () => {
+  if (globalAnnouncement) {
+    const annId = globalAnnouncement.id || globalAnnouncement.createdAt;
+    if (!dismissedAnnouncements.includes(annId)) {
+      dismissedAnnouncements.push(annId);
+      localStorage.setItem('dismissedAnnouncements', JSON.stringify(dismissedAnnouncements));
+    }
+  }
+  document.getElementById('announcementOverlay').classList.remove('active');
+  document.getElementById('announcementPopup').classList.remove('active');
+};
+
+function listenForAnnouncements() {
+  onSnapshot(doc(db, "settings", "announcement"), (docSnap) => {
+    if (docSnap.exists()) {
+      const newAnn = docSnap.data();
+      const annId = newAnn.id || newAnn.createdAt;
+      if (newAnn.active && !dismissedAnnouncements.includes(annId)) {
+        globalAnnouncement = newAnn;
+        showAnnouncementPopup();
+      }
+    }
+  });
+}
+
+// ========== الهدايا ==========
+window.openGiftPanel = () => {
+  const gifts = currentRoom?.gifts || [];
+  if (gifts.length === 0) { showToast('لا توجد هدايا متاحة', false); return; }
+  const modal = document.getElementById('giftRecipientModal');
+  document.getElementById('giftModalTitle').textContent = 'اختر هدية';
+  const container = document.getElementById('recipientList');
+  container.innerHTML = `
+    <div class="gifts-grid">
+      ${gifts.map(gift => `
+        <div class="gift-item" onclick="selectGiftForRecipient('${gift.id}')">
+          <img src="${gift.image}" onerror="this.src='https://via.placeholder.com/100?text=🎁'">
+          <div class="gift-price">${gift.price} <i class="fas fa-coins"></i></div>
+          <div style="font-size: 10px; margin-top: 5px;">${gift.name}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  modal.classList.add('active');
+};
+
+window.closeGiftRecipientModal = () => document.getElementById('giftRecipientModal')?.classList.remove('active');
+
+window.selectGiftForRecipient = (giftId) => {
+  document.getElementById('selectedGiftId').value = giftId;
+  const gift = currentRoom.gifts.find(g => g.id === giftId);
+  const members = (currentRoom?.members || []).filter(m => m.uid !== currentUser.uid);
+  if (members.length === 0) { showToast('لا يوجد أعضاء آخرين في الغرفة', false); return; }
+  document.getElementById('giftModalTitle').textContent = `اختر من تهدي ${gift.name}`;
+  const container = document.getElementById('recipientList');
+  const styles = currentRoom?.textStyles || {};
+  container.innerHTML = members.map(m => {
+    let nameEffectClass = 'member-name-effect', nameColor = styles.memberColor || '#bae6fd', nameSize = styles.memberSize || 14;
+    if (m.role === 'owner') { nameEffectClass = 'owner-name-effect'; nameColor = styles.ownerColor || '#4ade80'; nameSize = styles.ownerSize || 16; }
+    else if (m.role === 'moderator') { nameEffectClass = 'moderator-name-effect'; nameColor = styles.modColor || '#f87171'; nameSize = styles.modSize || 15; }
+    return `
+      <div class="member-item" onclick="sendGiftToMember('${m.uid}')">
+        <div class="member-avatar" style="border-color: ${m.colors?.frame || '#8b5cf6'};">
+          ${m.avatarType === 'image' && m.avatar ? `<img src="${m.avatar}">` : (m.emoji || '👤')}
+        </div>
+        <div class="member-info">
+          <div class="member-name ${nameEffectClass}" style="color: ${nameColor}; font-size: ${nameSize}px; font-family: ${styles.fontFamily};">
+            ${m.name || 'مستخدم'}
+          </div>
+          <span class="member-role ${m.role}">${m.role === 'owner' ? 'مالك' : (m.role === 'moderator' ? 'مشرف' : 'عضو')}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+};
+
+window.sendGiftToMember = async (targetUid) => {
+  const giftId = document.getElementById('selectedGiftId').value;
+  const gift = currentRoom.gifts.find(g => g.id === giftId);
+  if (!gift) { showToast('الهدية غير موجودة', false); return; }
+  const targetMember = currentRoom.members.find(m => m.uid === targetUid);
+  if (!targetMember) { showToast('العضو غير موجود', false); return; }
+  if (targetUid === currentUser.uid) { showToast('لا يمكنك إرسال هدية لنفسك', false); return; }
+  if (resources.gold < gift.price) { showToast('رصيدك غير كاف', false); return; }
+  
+  await updateDoc(doc(db, "resources", currentUser.uid), { gold: increment(-gift.price) });
+  resources.gold -= gift.price;
+  
+  const recipientAmount = Math.floor(gift.price * 0.4);
+  const ownerAmount = Math.floor(gift.price * 0.4);
+  const adminAmount = gift.price - recipientAmount - ownerAmount;
+  
+  const targetRef = doc(db, "resources", targetUid);
+  const targetSnap = await getDoc(targetRef);
+  if (targetSnap.exists()) await updateDoc(targetRef, { gold: increment(recipientAmount) });
+  else await setDoc(targetRef, { gold: recipientAmount });
+  
+  const ownerRef = doc(db, "resources", currentRoom.ownerId);
+  const ownerSnap = await getDoc(ownerRef);
+  if (ownerSnap.exists()) await updateDoc(ownerRef, { gold: increment(ownerAmount) });
+  else await setDoc(ownerRef, { gold: ownerAmount });
+  
+  try {
+    const adminQuery = query(collection(db, "users"), where("email", "==", "ad5@5.com"));
+    const adminSnap = await getDocs(adminQuery);
+    if (!adminSnap.empty) {
+      const adminUid = adminSnap.docs[0].id;
+      const adminRef = doc(db, "resources", adminUid);
+      const adminResSnap = await getDoc(adminRef);
+      if (adminResSnap.exists()) await updateDoc(adminRef, { gold: increment(adminAmount) });
+      else await setDoc(adminRef, { gold: adminAmount });
+    }
+  } catch (e) {}
+  
+  await sendGiftNotification(targetUid, gift, currentUserData?.username || 'مستخدم', currentUserData?.avatarType === 'image' ? currentUserData?.avatarUrl : null, currentUserData?.emoji || '👤', currentUserData?.avatarType || 'emoji');
+  
+  await addDoc(collection(db, "rooms", currentRoomId, "messages"), {
+    uid: currentUser.uid, name: currentUserData?.username || 'مستخدم',
+    avatar: currentUserData?.avatarUrl || '', avatarType: currentUserData?.avatarType || 'emoji',
+    emoji: currentUserData?.emoji || '👤', colors: currentUserData?.colors || {},
+    text: `🎁 أهدى ${targetMember.name} هدية: ${gift.name}`,
+    gift: { name: gift.name, image: gift.image, fromName: currentUserData?.username || 'مستخدم', toName: targetMember.name, toUid: targetUid },
+    timestamp: Date.now()
+  });
+  
+  document.getElementById('giftRecipientModal').classList.remove('active');
+  showToast(`تم إرسال ${gift.name} إلى ${targetMember.name}`);
+  showGiftSentPopup(gift, targetMember);
+};
+
+function showGiftSentPopup(gift, targetMember) {
+  const popup = document.createElement('div');
+  popup.style.cssText = `position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#1e293b,#0f172a);border-radius:30px;padding:25px;text-align:center;z-index:10000;border:3px solid gold;box-shadow:0 20px 50px rgba(0,0,0,0.5);max-width:300px;`;
+  popup.innerHTML = `
+    <div style="font-size:50px;margin-bottom:15px;">🎁</div>
+    <img src="${gift.image}" style="width:100px;height:100px;object-fit:cover;border-radius:20px;margin-bottom:15px;border:3px solid gold;">
+    <h3 style="color:gold;margin-bottom:10px;">تم إرسال الهدية!</h3>
+    <p style="color:white;margin-bottom:5px;">${gift.name}</p>
+    <p style="color:#94a3b8;font-size:14px;">إلى: ${targetMember.name}</p>
+    <button onclick="this.parentElement.remove()" style="margin-top:20px;background:gold;color:black;border:none;padding:10px 30px;border-radius:30px;font-weight:bold;cursor:pointer;">حسناً</button>
+  `;
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 3000);
+}
+
+async function sendGiftNotification(targetUid, gift, senderName, senderAvatar, senderEmoji, senderAvatarType) {
+  try {
+    const notification = {
+      type: 'gift', giftId: gift.id, giftName: gift.name, giftImage: gift.image, giftPrice: gift.price,
+      senderName: senderName, senderAvatar: senderAvatar, senderEmoji: senderEmoji, senderAvatarType: senderAvatarType,
+      roomId: currentRoomId, roomName: currentRoom?.name || 'غرفة الدردشة', timestamp: Date.now(), read: false
+    };
+    await addDoc(collection(db, "users", targetUid, "notifications"), notification);
+  } catch (error) {}
+}
+
+// ========== حذف الغرفة ==========
+window.deleteRoom = async () => {
+  if (!currentRoom || currentRoom.ownerId !== currentUser.uid) return;
+  if (!confirm('هل أنت متأكد من حذف الغرفة؟ لا يمكن التراجع عن هذا الإجراء.')) return;
+  await deleteDoc(doc(db, "rooms", currentRoomId));
+  leaveRoom();
+  showToast('تم حذف الغرفة');
+};
+
+// ========== دوال عامة ==========
+window.showToast = showToast;
+window.closeModal = (id) => document.getElementById(id)?.classList.remove('active');
+window.openModal = (id) => document.getElementById(id)?.classList.add('active');
+
+// ========== مراقبة حالة المصادقة ==========
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUser = user;
+    await loadUserData(user.uid);
+    startPresenceSystem();
+    handleOnlineStatus();
+    subscribeToRooms();
+    loadGlobalAnnouncement();
+    listenForAnnouncements();
+  } else {
+    const container = document.getElementById('roomsContainer');
+    if (container) container.innerHTML = `<div class="empty-state"><i class="fas fa-sign-in-alt"></i><p>يرجى تسجيل الدخول للوصول إلى الغرف</p></div>`;
+  }
+});
+
+// ========== تنظيف قبل مغادرة الصفحة ==========
+   // ========== نظام التحكم بشفافية خلفية الغرفة ==========
+
+window.toggleOpacitySlider = function() {
+    const popup = document.getElementById('opacitySliderPopup');
+    const slider = document.getElementById('opacitySlider');
+    
+    if (!popup || !slider) return;
+    
+    if (popup.style.display === 'none' || !popup.style.display) {
+        // قراءة القيمة الحالية من opacity slider أو افتراضياً 25
+        slider.value = slider.value || 25;
+        document.getElementById('opacityValue').textContent = slider.value + '%';
+        
+        popup.style.display = 'block';
+        
+        slider.oninput = function() {
+            var val = this.value;
+            document.getElementById('opacityValue').textContent = val + '%';
+            changeBackgroundOpacity(val);
+        };
+        
+        setTimeout(function() {
+            document.addEventListener('click', closeOpacityOnClickOutside);
+        }, 100);
+    } else {
+        popup.style.display = 'none';
+        document.removeEventListener('click', closeOpacityOnClickOutside);
+    }
+};
+
+function closeOpacityOnClickOutside(e) {
+    var popup = document.getElementById('opacitySliderPopup');
+    var icon = document.querySelector('.room-actions .fa-adjust');
+    if (popup && !popup.contains(e.target) && e.target !== icon && !(icon && icon.contains(e.target))) {
+        popup.style.display = 'none';
+        document.removeEventListener('click', closeOpacityOnClickOutside);
+    }
+}
+
+function changeBackgroundOpacity(value) {
+    var bg = document.getElementById('roomBackground');
+    if (!bg) return;
+    
+    // القيمة المعكوسة: 0 = خلفية واضحة جداً، 100 = خلفية معتمة
+    var opacityValue = value / 100;
+    
+    // تغيير شفافية الطبقة الداكنة (after pseudo-element)
+    // نجعلها أكثر شفافية عندما يريد المستخدم رؤية الخلفية بوضوح
+    bg.style.setProperty('--overlay-opacity', (1 - opacityValue).toString());
+    
+    // تحديث شفافية الخلفية نفسها
+    bg.style.opacity = opacityValue;
+}
+
+window.setRoomOpacity = function(value) {
+    var slider = document.getElementById('opacitySlider');
+    if (slider) slider.value = value;
+    var valEl = document.getElementById('opacityValue');
+    if (valEl) valEl.textContent = value + '%';
+    changeBackgroundOpacity(value);
+}; 
+window.addEventListener('beforeunload', () => {
+  if (currentRoomId && currentUserData) sendLeaveMessage(currentRoomId, currentUserData);
+  updatePresence('offline');
+  if (presenceInterval) clearInterval(presenceInterval);
+  if (offlineTimer) clearTimeout(offlineTimer);
+});
+
+    // ✅ تجديد الكاش تلقائياً كل 24 ساعة
+setInterval(() => {
+  if (rooms.length > 0 && !searchTerm) {
+    let html = '';
+    for (let i = 0; i < rooms.length; i += 2) {
+      html += '<div class="rooms-row">';
+      html += renderRoomCard(rooms[i]);
+      if (rooms[i + 1]) html += renderRoomCard(rooms[i + 1]);
+      html += '</div>';
+    }
+    RoomsCache.save(html);
+  }
+}, 86400000);
+// سطر واحد: خروج عند إغلاق الصفحة + انقطاع النت
+window.addEventListener('beforeunload',()=>{if(currentRoomId&&currentUserData){const d={uid:'system',name:currentUserData?.username||'مستخدم',text:`📴 ${currentUserData?.username||'مستخدم'} خرج من الغرفة (أغلق الصفحة)`,type:'leave',timestamp:Date.now()};fetch(`https://firestore.googleapis.com/v1/projects/elahbes/databases/(default)/documents/rooms/${currentRoomId}/messages`,{method:'POST',body:JSON.stringify({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,typeof v==='string'?{stringValue:v}:{integerValue:v}]))})});navigator.sendBeacon(`https://us-central1-elahbes.cloudfunctions.net/leaveRoom?uid=${currentUser.uid}&roomId=${currentRoomId}`)}});window.addEventListener('offline',()=>{currentRoomId&&leaveRoom()});window.addEventListener('pagehide',()=>{currentRoomId&&leaveRoom()});document.addEventListener('visibilitychange',()=>{document.hidden&&currentRoomId&&leaveRoom()});
+// ========== تصدير الدوال للنافذة ==========
+window.requestJoinRoom = requestJoinRoom;
+window.joinWithPassword = joinWithPassword;
+window.handleIconClick = handleIconClick;
+window.sendMessage = sendMessage;
+window.handleMessageKeyPress = handleMessageKeyPress;
+window.deleteMessage = deleteMessage;
+window.toggleEmojiPanel = toggleEmojiPanel;
+window.sendEmoji = sendEmoji;
+window.toggleMembersPanel = toggleMembersPanel;
+window.switchPanelTab = switchPanelTab;
+window.promoteToModerator = promoteToModerator;
+window.demoteFromModerator = demoteFromModerator;
+window.banMember = banMember;
+window.unbanMember = unbanMember;
+window.showMemberProfile = showMemberProfile;
+window.closeProfilePopup = closeProfilePopup;
+window.leaveRoom = leaveRoom;
+window.openRoomSettingsModal = openRoomSettingsModal;
+window.closeRoomSettingsModal = closeRoomSettingsModal;
+window.switchSettingsTab = switchSettingsTab;
+window.saveTextStyles = saveTextStyles;
+window.addBannedWord = addBannedWord;
+window.addMonitoredWord = addMonitoredWord;
+window.removeWord = removeWord;
+window.toggleMonitorMessages = toggleMonitorMessages;
+window.deleteMonitorLog = deleteMonitorLog;
+window.selectShortcutShape = selectShortcutShape;
+window.addShortcut = addShortcut;
+window.deleteShortcut = deleteShortcut;
+window.addGift = addGift;
+window.deleteGift = deleteGift;
+window.addEmoji = addEmoji;
+window.deleteEmoji = deleteEmoji;
+window.selectFrame = selectFrame;
+window.saveRoomFrame = saveRoomFrame;
+window.saveGeneralSettings = saveGeneralSettings;
+window.publishAnnouncement = publishAnnouncement;
+window.closeAnnouncement = closeAnnouncement;
+window.openGiftPanel = openGiftPanel;
+window.closeGiftRecipientModal = closeGiftRecipientModal;
+window.selectGiftForRecipient = selectGiftForRecipient;
+window.sendGiftToMember = sendGiftToMember;
+window.deleteRoom = deleteRoom;
+window.detectAccountsByIP = detectAccountsByIP;
+window.closeIpInfoModal = closeIpInfoModal;
+window.startChatWithUserFromRoom = startChatWithUserFromRoom;
+window.showOwnerProfile = showOwnerProfile;
+
+    // ⚡ إرسال فوري مع Enter
+document.addEventListener('DOMContentLoaded', function() {
+  var inputCheck = setInterval(function() {
+    var inp = document.getElementById('messageInput');
+    if (inp) {
+      clearInterval(inputCheck);
+      inp.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          var txt = this.value.trim();
+          if (txt && currentRoomId) {
+            // امسح فوراً
+            this.value = '';
+            this.focus();
+            // أرسل
+            var member = (currentRoom?.members || []).find(m => m.uid === currentUser?.uid);
+            addDoc(collection(db, "rooms", currentRoomId, "messages"), {
+              uid: currentUser?.uid, name: currentUserData?.username || 'مستخدم',
+              avatar: currentUserData?.avatarUrl || '', avatarType: currentUserData?.avatarType || 'emoji',
+              emoji: currentUserData?.emoji || '👤', colors: currentUserData?.colors || {},
+              nameImage: currentUserData?.nameImage || null, role: member?.role || 'member', text: txt, timestamp: Date.now()
+            });
+            updateDoc(doc(db, "rooms", currentRoomId), { lastMessageTime: Date.now(), messageCount: increment(1) });
+          }
+        }
+      });
+    }
+  }, 300);
+});
+    
+</script>
+</body>
+</html>
